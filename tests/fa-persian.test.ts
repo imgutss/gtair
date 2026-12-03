@@ -78,7 +78,9 @@ describe('GTAIR Persian layer', () => {
       expect(bytes.length, key).toBeGreaterThan(1000);
       const isMp3 = bytes.subarray(0, 3).toString() === 'ID3' || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
       expect(isMp3, key).toBe(true);
-      expect(entry.durationMs, key).toBeGreaterThan(500);
+      // Two-word replies ("آره، خوبه." / "مترو.") are naturally ~0.4s in
+      // neural TTS; the check only guards against empty/corrupt clips.
+      expect(entry.durationMs, key).toBeGreaterThan(300);
     }
   });
   test('a non-dubbed sample never claims a dub', () => {
