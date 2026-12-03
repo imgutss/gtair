@@ -83,16 +83,20 @@ class Pass{
   context.save();
   context.font=`700 ${cell.toFixed(2)}px Vazirmatn, Tahoma, sans-serif`;
   context.textBaseline='top';context.direction='rtl';context.textAlign='center';
+  // GTAIR: a solid black edge like the game's native subtitles. The old soft
+  // shadow alone washed out against bright sky and thin fallback type.
+  context.lineJoin='round';context.lineWidth=Math.max(2,cell*0.14);context.strokeStyle='rgba(0,0,0,0.9)';
   context.shadowColor='rgba(0,0,0,0.85)';context.shadowBlur=Math.max(2,cell*0.12);context.shadowOffsetY=Math.max(1,cell*0.05);
   context.fillStyle=colour;
   const x=line.position.x*sx,y=line.position.y*sy,maxWidth=620*sx;
+  const drawRow=(row:string,top:number)=>{context.strokeText(row,x,top);context.fillText(row,x,top);};
   if(context.measureText(clean).width>maxWidth){
    const words=clean.split(' ');let row='';
    const rows:string[]=[];for(const word of words){const next=row?`${row} ${word}`:word;
     if(context.measureText(next).width>maxWidth&&row){rows.push(row);row=word;}else row=next;}
    if(row)rows.push(row);
-   rows.forEach((r,i)=>context.fillText(r,x,y+i*cell*1.25));
-  }else context.fillText(clean,x,y);
+   rows.forEach((r,i)=>drawRow(r,y+i*cell*1.25));
+  }else drawRow(clean,y);
   context.restore();
  }
 }

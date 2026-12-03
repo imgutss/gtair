@@ -14,10 +14,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="San Andreas" />
-    <!-- GTAIR: Vazirmatn for Persian subtitles and menus (RTL). -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet" />
+    <!-- GTAIR: Vazirmatn for Persian subtitles and menus (RTL). Self-hosted
+         in public/fa/fonts — the Google Fonts CDN is unreachable from Iran,
+         so the CDN links left subtitles in the phone's fallback font. -->
+    <link rel="preload" href="%BASE_URL%fa/fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="%BASE_URL%fa/fonts/vazirmatn.css" />
     <title>San Andreas · Grove Street — GTAIR</title>
     <script>
       // The start package (src/assets/includedScenes.ts) is what the play button waits on. Request it with the page

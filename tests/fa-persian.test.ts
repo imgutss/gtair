@@ -7,6 +7,7 @@ import {
   isPersianEnabled,
   persianTextFor,
   playPersianDubForSample,
+  prefetchPersianDubForSample,
   setDictionary,
   stripGxtTags,
   type FaDictionary,
@@ -94,5 +95,26 @@ describe('GTAIR Persian layer', () => {
   test('a non-dubbed sample never claims a dub', () => {
     expect(playPersianDubForSample(20004)).toBe(false); // no Audio in node; must not throw
     expect(playPersianDubForSample(12345)).toBe(false);
+  });
+  test('dub prefetch is a safe no-op without Audio (node)', () => {
+    expect(() => prefetchPersianDubForSample(20000)).not.toThrow();
+    expect(() => prefetchPersianDubForSample(20001)).not.toThrow();
+    expect(() => prefetchPersianDubForSample(12345)).not.toThrow();
+    // Still no Audio element here, so play claims nothing and never throws.
+    expect(playPersianDubForSample(20000)).toBe(false);
+  });
+  test('busted/wasted help lines resolve to Persian', () => {
+    expect(
+      persianTextFor(
+        'UNKNOWN_KEY',
+        'To help put your health back up to normal you can eat food, use health pick-ups or you can protect yourself by wearing body armor.',
+      ),
+    ).toContain('سلامتیت');
+    expect(
+      persianTextFor(
+        'UNKNOWN_KEY',
+        'If your health reaches zero, you will pass out and you will be treated at the local medical center.',
+      ),
+    ).toContain('بیهوش');
   });
 });

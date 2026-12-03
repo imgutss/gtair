@@ -19,11 +19,14 @@
  *   dubbed sample plays the Persian MP3 and the original English line is
  *   skipped; the engine's timing still comes from the script, and lengthMs is
  *   the Persian clip's length when one is dubbed.
- * - Dub audio: espeak-ng 1.51, voice `fa` (Persian, male), speed 150. Robotic
- *   but intelligible; a neural re-record can replace the files without code
- *   changes. Audio ships as base64 inside public/fa/dub.json because the
- *   GitHub connector only pushes text files; the loader prefers a plain
- *   public/fa/audio/<file>.mp3 when one exists (see scripts/fa/generate-dub.mjs).
+ * - Dub audio: the real human Persian dub from the PC audio pack (6,845
+ *   mission-dialogue samples). The 20 intro lines ship base64 inside
+ *   public/fa/dub.json; everything else is a plain MP3 under
+ *   public/fa/audio/<file>.mp3 (see scripts/fa/build_fa_full.py).
+ *   Nothing is fetched at play time: LOAD_MISSION_AUDIO prefetches the
+ *   sample (and the lines after it play in order), so a line never waits
+ *   on the network at the moment it should speak — on a slow connection
+ *   that wait was seconds per line and the whole cutscene drifted late.
  */
 export const PERSIAN_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-ﻼ]/;
 /** A GXT colour/position token (~z~, ~n~, ~k~~ACTION~) and friends.
@@ -100,10 +103,56 @@ export function dubDurationMs(sample: number): number | undefined {
   return fromManifest ?? dubEntryForSample(sample)?.durationMs;
 }
 let dubAudio: HTMLAudioElement | undefined;
+/** Prefetched dub players, by sample: filled at LOAD_MISSION_AUDIO time and
+ * for the next few lines after each play, so a line never waits on a network
+ * fetch at the moment it should speak. Capped so a long session does not
+ * pile up Audio elements. */
+const dubCache = new Map<number, HTMLAudioElement>();
+const DUB_CACHE_MAX = 32;
+const PREFETCH_AHEAD = 4;
 function dubUrl(key: string): string | undefined {
   const entry = dubManifest?.entries[key];
   if (entry) return `data:audio/mpeg;base64,${entry.base64}`;
   return undefined;
+}
+function dubFileUrl(entry: FaDubEntry): string {
+  const url = dubUrl(entry.key);
+  if (url) return url;
+  // No embedded audio: the plain .mp3 the pipeline writes.
+  try {
+    return `${import.meta.env.BASE_URL}fa/audio/${entry.file}`;
+  } catch {
+    return `fa/audio/${entry.file}`;
+  }
+}
+function storeDub(sample: number, audio: HTMLAudioElement): void {
+  dubCache.set(sample, audio);
+  if (dubCache.size > DUB_CACHE_MAX) {
+    // Evict the oldest entry that is neither this sample nor playing now.
+    for (const key of dubCache.keys()) {
+      if (key !== sample && dubCache.get(key) !== dubAudio) {
+        dubCache.delete(key);
+        break;
+      }
+    }
+  }
+}
+/** Start downloading a dubbed sample's audio now (no-op without Audio, in
+ * tests/SSR, or for samples with no dub). The player is kept so play is
+ * instant when the script reaches the line. */
+export function prefetchPersianDubForSample(sample: number): void {
+  if (!isPersianEnabled() || dubCache.has(sample)) return;
+  const entry = dubEntryForSample(sample);
+  if (!entry) return;
+  try {
+    const audio = new Audio(dubFileUrl(entry));
+    audio.preload = 'auto';
+    audio.load();
+    storeDub(sample, audio);
+  } catch {
+    // No Audio element here: prefetching is a no-op, play falls back the
+    // same way it always did.
+  }
 }
 /** Play the Persian dub for a mission-audio sample. True when a dub was started. */
 export function playPersianDubForSample(sample: number): boolean {
@@ -111,18 +160,21 @@ export function playPersianDubForSample(sample: number): boolean {
   const entry = dubEntryForSample(sample);
   if (!entry) return false;
   try {
-    const url = dubUrl(entry.key);
-    if (!url) {
-      // No embedded audio (yet): try the plain .mp3 the generator writes.
-      const audio = new Audio(`${import.meta.env.BASE_URL}fa/audio/${entry.file}`);
-      audio.play().catch(() => undefined);
-      dubAudio = audio;
-      return true;
+    // Reuse the prefetched player when the load hook (or an earlier line)
+    // already fetched this sample; otherwise start it now.
+    let audio = dubCache.get(sample);
+    if (!audio) {
+      audio = new Audio(dubFileUrl(entry));
+      storeDub(sample, audio);
     }
     stopPersianDub();
-    const audio = new Audio(url);
+    audio.currentTime = 0;
     audio.play().catch(() => undefined);
     dubAudio = audio;
+    // While this line speaks (1-4 s), fetch the lines after it: mission
+    // dialogue usually runs sample by sample, so even on a slow connection
+    // the next lines are ready by the time the cutscene reaches them.
+    for (let next = sample + 1; next <= sample + PREFETCH_AHEAD; next++) prefetchPersianDubForSample(next);
     return true;
   } catch {
     // No Audio element here (tests, SSR): the sample is dubbed, but this
@@ -185,7 +237,9 @@ function addLanguageToggle(): void {
   button.title = isPersianEnabled() ? 'Switch to English' : 'تغییر به فارسی';
   button.setAttribute('aria-label', button.title);
   button.style.cssText =
-    'position:fixed;top:10px;inset-inline-end:10px;z-index:9999;' +
+    // Below the game's Skip button (top-right in cutscenes): the toggle
+    // used to sit at top:10px and overlap it.
+    'position:fixed;top:64px;inset-inline-end:10px;z-index:9999;' +
     'font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px;font-weight:700;' +
     'color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.4);' +
     'border-radius:999px;padding:6px 12px;cursor:pointer;';
@@ -205,5 +259,13 @@ export async function initPersian(): Promise<void> {
     return;
   }
   addLanguageToggle();
+  try {
+    // Kick the self-hosted Vazirmatn off early so canvas subtitles use it
+    // from the first frame instead of the fallback font.
+    void document.fonts?.load('700 20px Vazirmatn');
+    void document.fonts?.load('400 16px Vazirmatn');
+  } catch {
+    // No fonts API: the stylesheet still applies the font once it loads.
+  }
   translateStaticLabels();
 }
