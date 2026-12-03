@@ -55,7 +55,11 @@ describe('GTAIR Persian layer', () => {
     expect(Object.keys(fa.subtitles).length).toBeGreaterThanOrEqual(180);
     expect(Object.keys(fa.subtitlesByText).length).toBeGreaterThanOrEqual(80);
     expect(Object.keys(fa.ui).length).toBeGreaterThanOrEqual(20);
-    expect(fa.dub).toHaveLength(20);
+    // Full real-dub: 20 intro lines + every other mission-dialogue sample
+    // the Persian pack contains (6,845 total).
+    expect(fa.dub.length).toBeGreaterThanOrEqual(6800);
+    const intro = fa.dub.filter((d) => d.sample >= 20000 && d.sample <= 20019);
+    expect(intro).toHaveLength(20);
     for (const [key, text] of Object.entries(fa.subtitles)) {
       expect(text.length, key).toBeGreaterThan(0);
       expect(hasPersian(text), key).toBe(true);
@@ -65,7 +69,11 @@ describe('GTAIR Persian layer', () => {
     expect(dubEntryForSample(20000)?.key).toBe('INT1_AA');
     expect(dubEntryForSample(20019)?.key).toBe('INT1_BB');
     expect(dubEntryForSample(19999)).toBeUndefined();
-    expect(dubEntryForSample(20020)).toBeUndefined();
+    // Sample 20020 (bank 237 sound 20) is dubbed from the real pack now.
+    expect(dubEntryForSample(20020)?.key).toBe('S20020');
+    // Sample 21000 has no Persian sound in the pack (empty slot), so it
+    // stays undubbed and the English bank sound plays.
+    expect(dubEntryForSample(21000)).toBeUndefined();
     for (const entry of fa.dub) {
       expect(dubDurationMs(entry.sample)).toBeGreaterThan(0);
       expect(entry.text.length).toBeGreaterThan(0);

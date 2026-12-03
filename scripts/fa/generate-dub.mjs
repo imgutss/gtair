@@ -1,7 +1,13 @@
 #!/usr/bin/env node
 /* Regenerate the GTAIR Persian dub (public/fa/audio/*.mp3 + public/fa/dub.json).
  *
- * Engine: Piper neural TTS. CJ = fa_IR-amir-medium, Big Smoke =
+ * SUPERSEDED (v2, 2026-12-03): the dub is now the REAL Persian dub, extracted
+ * from the PC GTA SA audio pack (err0r.ir GTA-San-Andreas-Audio.rar) with
+ * workspace/gtair-work/extract_real_dub.py + build_fa_full.py. Do NOT run
+ * this script: it would re-record the intro with Piper TTS and clobber the
+ * real dub. It is kept only as documentation of the v1 pipeline.
+ *
+ * Engine (v1, retired): Piper neural TTS. CJ = fa_IR-amir-medium, Big Smoke =
  * fa_IR-gyro-medium, MP3 VBR q4 via ffmpeg. The dub lines and their sample
  * numbers come from public/fa/fa.json (`dub`: GXT key -> mission-audio
  * sample). Speaker per line lives in SPEAKERS below (intro cutscene).
