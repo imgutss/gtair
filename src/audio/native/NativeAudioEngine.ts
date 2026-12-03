@@ -21,6 +21,8 @@ import {PAIN_CONTEXTS,PAIN_VOICE_CARL,painSound,type PainContext} from './painSp
 import {AE_CRIME_COMMITTED,NativePoliceScanner,type ScannerCrimeScene} from './NativePoliceScanner';
 import type {AudioRandom} from './nativeAudioUtility';
 import {NativeRadioTrackManager,type RadioTrackHardware,type RadioWorld} from './NativeRadioTrackManager';
+/** GTAIR: Persian ped lines (SPC pool) replace the weapons-bank grunt. */
+import {isPersianEnabled,spcLineForSeed} from '../../fa/persian';
 /** Frame limiter default (RsGlobal.frameLimit = APP_MAX_FPS 30): per-frame audio steps keep their native pacing. */
 export const NATIVE_AUDIO_FRAME_MS=1000/30;
 /** eAudioEvents::AE_SPEECH_PED. */
@@ -28,6 +30,9 @@ const AE_SPEECH_PED=52;
 /** gSpeechContextLookup's RepeatTime for the contexts the comment events stand for: PAIN_HIGH/LOW, RUN_FROM_FIGHT,
  * the abuse and insult contexts, JOIN_GANG_YES. */
 const SPEECH_REPEAT_MS:Record<SpeechEvent,number>={pain:2000,flee:7000,threat:7000,greet:1500,busted:7000,wasted:7000,jacked:7000};
+/** GTAIR: salts the ped's seed per speech event, so one ped says different
+ * Persian lines when greeting, fleeing or threatening. */
+const SPEECH_EVENT_SALT:Record<SpeechEvent,number>={pain:0,flee:1,greet:2,threat:3,busted:4,wasted:5,jacked:6};
 export interface NativeAudioFrame {
  camera:NativeCamera;vehicles:Iterable<readonly [object,number,NativeVehicleAudioInput]>;weather?:NativeWeatherAudioInput;ambient?:NativeAmbientInput;
  /** Active fires (burning cars, flame hazards) for CAEFireAudioEntity, keyed by owner. */
@@ -338,6 +343,23 @@ export class NativeAudioEngine implements NativeVehicleAudioContext {
     }
     if(!this.bank.failures.has(pick.bank)){this.bank.loadSoundBank(pick.bank,slot);return;}
    }
+  }
+  // GTAIR: Persian ped voices. Non-pain speech has no SPC banks in the port
+  // and falls back to a weapons-bank grunt; with Persian on, play a real
+  // Persian ped line instead, positioned like any native sound. The line is
+  // picked from the ped's seed (stable per ped, salted per event), loads once
+  // into a shared speech slot the pain voices do not use (they take
+  // speechFirst+0..2), and plays on later events once it is in.
+  if(isPersianEnabled()){
+    const spc=spcLineForSeed(seed,SPEECH_EVENT_SALT[event]??0);
+    if(spc){
+      const slot=SLOT.speechFirst+3;
+      if(this.bank.isSoundLoaded(spc.bank,spc.sound,slot)){
+        this.manager.playSound({slot,sound:spc.sound,position,volume:this.defaultVolume(AE_SPEECH_PED),rollOff:this.playerInVehicle?3:2,speed:1,flags:SOUND.requestUpdates|SOUND.uncancellable});
+        return;
+      }
+      if(!this.bank.failures.has(spc.bank)){this.bank.loadSound(spc.bank,spc.sound,slot);return;}
+    }
   }
   const s=speechSample(event,seed);
   if(this.bank.isSoundBankLoaded(BANK.weapons,SLOT.weaponGen))this.manager.playSound({slot:SLOT.weaponGen,sound:s.sample,position,volume:this.defaultVolume(AE_SPEECH_PED),rollOff:this.playerInVehicle?3:2,speed:1,flags:SOUND.requestUpdates|SOUND.uncancellable});

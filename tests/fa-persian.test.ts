@@ -5,12 +5,17 @@ import {
   dubEntryForSample,
   hasPersian,
   isPersianEnabled,
+  isSpcBank,
   persianTextFor,
   playPersianDubForSample,
   prefetchPersianDubForSample,
   setDictionary,
+  setSpcLines,
+  spcLineFor,
+  spcLineForSeed,
   stripGxtTags,
   type FaDictionary,
+  type SpcLine,
 } from '../src/fa/persian';
 
 const fa = JSON.parse(readFileSync('public/fa/fa.json', 'utf8')) as FaDictionary;
@@ -116,5 +121,29 @@ describe('GTAIR Persian layer', () => {
         'If your health reaches zero, you will pass out and you will be treated at the local medical center.',
       ),
     ).toContain('بیهوش');
+  });
+  test('SPC ped-line pool picks deterministically from the seed', () => {
+    const pool: SpcLine[] = [
+      { bank: 365, sound: 0, file: 'spc-365-0.mp3', durationMs: 1200 },
+      { bank: 429, sound: 5, file: 'spc-429-5.mp3', durationMs: 900 },
+      { bank: 690, sound: 2, file: 'spc-690-2.mp3', durationMs: 1500 },
+    ];
+    setSpcLines(pool);
+    // Same (seed, salt) always picks the same line: one ped keeps its voice.
+    expect(spcLineForSeed(42, 2)).toEqual(spcLineForSeed(42, 2));
+    expect(spcLineForSeed(42, 2)).toBeDefined();
+    expect(spcLineForSeed(42, 3)).toBeDefined();
+    // Exact lookup for the loader's otherSound hook.
+    expect(spcLineFor(429, 5)?.file).toBe('spc-429-5.mp3');
+    expect(spcLineFor(429, 6)).toBeUndefined();
+    // SPC bank ids (BankLkup.dat): EA 365-410, FA 411-428, GA 429-637, NA 638-689, PA 690-709.
+    expect(isSpcBank(365)).toBe(true);
+    expect(isSpcBank(709)).toBe(true);
+    expect(isSpcBank(364)).toBe(false);
+    expect(isSpcBank(710)).toBe(false);
+    expect(isSpcBank(143)).toBe(false);
+    setSpcLines(undefined);
+    expect(spcLineForSeed(42, 2)).toBeUndefined();
+    expect(spcLineFor(429, 5)).toBeUndefined();
   });
 });

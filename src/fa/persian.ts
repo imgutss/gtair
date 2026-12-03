@@ -188,6 +188,53 @@ export function stopPersianDub(): void {
     dubAudio = undefined;
   }
 }
+
+/** GTAIR: Persian ped voices (SPC_* packs). The web port ships no ped-speech
+ * banks at all — peds are silent except pain cries, and every other speech
+ * event plays a placeholder grunt from the weapons bank. The pool below is a
+ * rotating sample of the real Persian ped lines (up to 16 evenly-spread sounds
+ * per bank, all 5 voice packs, all 345 banks) converted to MP3s, because the
+ * full 54,050 lines are ~20 hours of audio and far too heavy to ship.
+ * The native engine picks a line deterministically from the ped's seed, loads
+ * it as a single sound through the bank loader's otherSound hook (AudioSystem
+ * decodes the MP3), and plays it positioned like any other native sound. */
+export interface SpcLine { bank: number; sound: number; file: string; durationMs: number }
+export interface SpcManifest { version: number; count: number; lines: SpcLine[] }
+let spcLines: SpcLine[] | undefined;
+let spcByKey: Map<string, SpcLine> | undefined;
+/** Test seam / synchronous pool source; the runtime fills it from spc.json. */
+export function setSpcLines(lines: SpcLine[] | undefined): void {
+  spcLines = lines;
+  spcByKey = undefined;
+}
+export function getSpcLines(): SpcLine[] | undefined {
+  return spcLines;
+}
+/** SPC bank ids in the PC audio pack (BankLkup.dat): EA 365-410, FA 411-428,
+ * GA 429-637, NA 638-689, PA 690-709. */
+export function isSpcBank(bank: number): boolean {
+  return Number.isInteger(bank) && bank >= 365 && bank <= 709;
+}
+/** The pool line for one ped-speech event: deterministic in (seed, salt) so
+ * the same ped keeps its voice and the loader's slot stays warm. */
+export function spcLineForSeed(seed: number, salt = 0): SpcLine | undefined {
+  if (!spcLines?.length) return undefined;
+  const mixed = Math.abs(((seed | 0) * 2654435761 + (salt | 0) * 97) | 0);
+  return spcLines[mixed % spcLines.length];
+}
+/** Exact pool line for a (bank, sound) the engine asked the loader for. */
+export function spcLineFor(bank: number, sound: number): SpcLine | undefined {
+  if (!spcLines?.length) return undefined;
+  if (!spcByKey) spcByKey = new Map(spcLines.map((l) => [`${l.bank}:${l.sound}`, l]));
+  return spcByKey.get(`${bank}:${sound}`);
+}
+export function spcFileUrl(line: SpcLine): string {
+  try {
+    return `${import.meta.env.BASE_URL}fa/audio/spc/${line.file}`;
+  } catch {
+    return `fa/audio/spc/${line.file}`;
+  }
+}
 const base = (): string => {
   try {
     return import.meta.env.BASE_URL ?? '/';
@@ -248,12 +295,17 @@ function addLanguageToggle(): void {
 }
 /** Start the Persian layer: dictionary + dub manifest, static labels, toggle. */
 export async function initPersian(): Promise<void> {
-  const [dict, manifest] = await Promise.all([
+  const [dict, manifest, spc] = await Promise.all([
     loadJson<FaDictionary>(`${base()}fa/fa.json`),
     loadJson<DubManifest>(`${base()}fa/dub.json`),
+    loadJson<SpcManifest>(`${base()}fa/spc.json`),
   ]);
   if (dict) dictionary = dict;
   if (manifest) dubManifest = manifest;
+  if (spc?.lines) {
+    spcLines = spc.lines;
+    spcByKey = undefined;
+  }
   if (!isPersianEnabled()) {
     addLanguageToggle();
     return;

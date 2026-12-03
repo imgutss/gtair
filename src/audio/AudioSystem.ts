@@ -21,6 +21,8 @@ import type { Simulation } from '../simulation/Simulation';
 import { SoundEvents, type SoundEvent } from './events';
 import { parseAudioSettings, readAudioSettings, saveAudioSettings, type AudioSettings } from './settings';
 import { resumeAfterInterruption, useAmbientAudioSession } from './audioSession';
+/** GTAIR: Persian ped lines (SPC pool) served through the loader's otherSound hook. */
+import { isPersianEnabled, isSpcBank, spcFileUrl, spcLineFor } from '../fa/persian';
 
 export class AudioSystem {
   settings = readAudioSettings();
@@ -50,7 +52,7 @@ export class AudioSystem {
   private nativeChannels?:WebAudioChannels;
   private nativeFrames=0;
   private nativePlayer?:()=>Vec3;
-  async loadNativeAudio(base:string){try{const bank=await NativeBankLoader.open(base);if(this.disposed)return false;bank.otherBanks=id=>(PAIN_BANKS as readonly number[]).includes(id)?this.decodeMp3Bank(new URL('pain/',base).href,'pain.json',id):Promise.reject(new Error(`Sound bank ${id} is not packaged.`));bank.otherSound=(id,sound)=>this.scriptSound(id,sound);this.native=new NativeAudioEngine(bank);try{const manifest=await (await fetch(new URL('eventvol.json',base))).json();const response=await fetch(new URL('eventvol.dat',base));if(response.ok){const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length===manifest.bytes&&manifest.sha256===[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join(''))this.native.eventVolumes=new Int8Array(bytes.buffer);}}catch{/* Mix stays at 0 dB without the table. */}if(this.nativePlayer)this.setPlayer(this.nativePlayer);this.attachNative();return true;}catch{this.failed++;return false;}}
+  async loadNativeAudio(base:string){try{const bank=await NativeBankLoader.open(base);if(this.disposed)return false;bank.otherBanks=id=>(PAIN_BANKS as readonly number[]).includes(id)?this.decodeMp3Bank(new URL('pain/',base).href,'pain.json',id):Promise.reject(new Error(`Sound bank ${id} is not packaged.`));bank.otherSound=async(id,sound)=>(await this.scriptSound(id,sound))??(await this.spcSound(id,sound));this.native=new NativeAudioEngine(bank);try{const manifest=await (await fetch(new URL('eventvol.json',base))).json();const response=await fetch(new URL('eventvol.dat',base));if(response.ok){const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length===manifest.bytes&&manifest.sha256===[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join(''))this.native.eventVolumes=new Int8Array(bytes.buffer);}}catch{/* Mix stays at 0 dB without the table. */}if(this.nativePlayer)this.setPlayer(this.nativePlayer);this.attachNative();return true;}catch{this.failed++;return false;}}
   /** Mission dialogue (ScriptSpeech.ts) and the line each of CAEScriptAudioEntity's four slots is playing. */
   private speech?:ScriptSpeech;
   private speechVoices=new Map<number,{source:AudioBufferSourceNode;gain:GainNode}>();
@@ -209,6 +211,20 @@ export class AudioSystem {
     if(!await this.speech.load(sample))return undefined;
     const line=this.speech.line(sample);
     return line&&{samples:line.getChannelData(0),sampleRate:line.sampleRate,headroom:0,loopStart:-1};
+  }
+  /** One Persian ped line (GTAIR SPC pool): a single SPC sound the native
+   * engine asked for, decoded the same way the mission dialogue is. */
+  private async spcSound(bank:number,sound:number):Promise<NativeBankSound|undefined>{
+    if(!isPersianEnabled()||!isSpcBank(bank))return undefined;
+    const line=spcLineFor(bank,sound);
+    if(!line)return undefined;
+    const response=await fetch(spcFileUrl(line));
+    if(!response.ok)return undefined;
+    if(!this.context)this.prepare();
+    const ctx=this.context;
+    if(!ctx)return undefined;
+    const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
+    return {samples:buffer.getChannelData(0),sampleRate:buffer.sampleRate,headroom:0,loopStart:-1};
   }
   private async decodeMp3Bank(base:string,manifestName:string,id:number):Promise<NativeBankSound[]>{
     let manifest=this.mp3Manifests.get(base);
