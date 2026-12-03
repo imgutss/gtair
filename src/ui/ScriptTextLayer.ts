@@ -4,6 +4,7 @@ import type {NativeScriptFonts} from './NativeScriptFonts';
 import {NativeScriptFontLoader} from './NativeScriptFontLoader';
 import type {NativeScriptSprites} from './NativeScriptSprites';
 import {scriptTextSuppressed} from './nativeScriptTextTokens';
+import {hasPersian} from '../fa/persian';
 import {scriptFontLineHeight,scriptFontBackgroundBounds,scriptRasterLayout,scriptFontAdvance} from './nativeScriptFontLayout';
 import {scriptWindowHeaderLine} from './nativeScriptWindow';
 /* CHud::DrawScriptText: the script's DISPLAY_TEXT lines and DRAW_RECT boxes for the frame, in two passes. CHud::Draw
@@ -51,6 +52,7 @@ class Pass{
  }
  private drawText(context:CanvasRenderingContext2D,line:ScmIntroTextLine,text:string,sx:number,sy:number,fonts?:NativeScriptFonts){
    if(scriptTextSuppressed(text))return;
+   if(hasPersian(text)){this.drawPersianText(context,line,text,sx,sy);return;}
    if(fonts?.draw(context,line,text,sx,sy))return;
    const cell=10*line.scale.y*sy;if(!(cell>0)||!text)return;
    const stretch=Math.min(3,Math.max(.25,WIDTH_RATIO*line.scale.x*sx/cell));
@@ -68,6 +70,30 @@ class Pass{
     }
     context.restore();
    });
+ }
+ /** GTAIR: the native bitmap font has no Persian glyphs, so Persian lines are drawn with the browser canvas +
+  * Vazirmatn, which shapes Arabic script and lays it out right-to-left. `~r~`/`~y~`/`~b~`/`~g~` colour tokens
+  * are honoured for the first token in the line; the rest are stripped. Centred on the line's design-space
+  * position, with the same scale as the native line. */
+ private drawPersianText(context:CanvasRenderingContext2D,line:ScmIntroTextLine,text:string,sx:number,sy:number){
+  const clean=text.replace(/~[a-zA-Z0-9]~|~k~~[A-Z0-9_]+~/g,' ').replace(/~n~/gi,' ').replace(/\s+/g,' ').trim();
+  if(!clean)return;
+  const colour=(({r:'#ff5b5b',y:'#ffe84d',b:'#5ba8ff',g:'#7de87d'} as Record<string,string>)[(text.match(/~([rybg])~/i)?.[1]??'').toLowerCase()]??'#ffffff');
+  const cell=10*line.scale.y*sy;
+  context.save();
+  context.font=`700 ${cell.toFixed(2)}px Vazirmatn, Tahoma, sans-serif`;
+  context.textBaseline='top';context.direction='rtl';context.textAlign='center';
+  context.shadowColor='rgba(0,0,0,0.85)';context.shadowBlur=Math.max(2,cell*0.12);context.shadowOffsetY=Math.max(1,cell*0.05);
+  context.fillStyle=colour;
+  const x=line.position.x*sx,y=line.position.y*sy,maxWidth=620*sx;
+  if(context.measureText(clean).width>maxWidth){
+   const words=clean.split(' ');let row='';
+   const rows:string[]=[];for(const word of words){const next=row?`${row} ${word}`:word;
+    if(context.measureText(next).width>maxWidth&&row){rows.push(row);row=word;}else row=next;}
+   if(row)rows.push(row);
+   rows.forEach((r,i)=>context.fillText(r,x,y+i*cell*1.25));
+  }else context.fillText(clean,x,y);
+  context.restore();
  }
 }
 export class ScriptTextLayer{

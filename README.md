@@ -1,3 +1,7 @@
+# GTAIR — San Andreas browser game, in Persian
+
+**GTAIR** is the Persian version of this game: Persian subtitles and Persian dub for the intro missions, an FA/EN toggle, and Persian menus, over the unchanged game. See [public/fa/README.md](public/fa/README.md) for what is translated, what is dubbed, and the v1 limits.
+
 # San Andreas browser game
 
 An in-progress single-player browser recreation focused on native San Andreas content and presentation, with no application backend.

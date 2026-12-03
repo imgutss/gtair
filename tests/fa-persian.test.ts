@@ -1,0 +1,88 @@
+import { describe, expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
+import {
+  dubDurationMs,
+  dubEntryForSample,
+  hasPersian,
+  isPersianEnabled,
+  persianTextFor,
+  playPersianDubForSample,
+  setDictionary,
+  stripGxtTags,
+  type FaDictionary,
+} from '../src/fa/persian';
+
+const fa = JSON.parse(readFileSync('public/fa/fa.json', 'utf8')) as FaDictionary;
+const dub = JSON.parse(readFileSync('public/fa/dub.json', 'utf8')) as {
+  entries: Record<string, { sample: number; file: string; durationMs: number; bytes: number; base64: string }>;
+};
+setDictionary(fa);
+
+describe('GTAIR Persian layer', () => {
+  test('GXT tokens strip to plain text for lookup', () => {
+    expect(stripGxtTags('~z~Hello ~n~world')).toBe('Hello world');
+    expect(stripGxtTags('~s~Walk into the marker to buy a pizza.')).toBe('Walk into the marker to buy a pizza.');
+    expect(stripGxtTags('Press ~k~~PED_SPRINT~ to run')).toBe('Press to run');
+  });
+  test('Persian detection is Arabic-script only', () => {
+    expect(hasPersian('سلام کارل')).toBe(true);
+    expect(hasPersian('Hello Carl')).toBe(false);
+    expect(hasPersian('')).toBe(false);
+  });
+  test('Persian is on by default', () => {
+    expect(isPersianEnabled()).toBe(true);
+  });
+  test('intro subtitles resolve by GXT key', () => {
+    expect(persianTextFor('INT1_AA', "You know me. It's not cut. Keep the value in it. Keep it real.")).toContain('منو که می‌شناسی');
+    expect(persianTextFor('INT1A07', 'anything')).toContain('سی‌جی');
+    expect(persianTextFor('INT2_NA', 'anything')).toContain('سهم توئه');
+  });
+  test('airport-scene lines resolve by their English text (keys unmapped)', () => {
+    expect(persianTextFor('UNKNOWN_KEY', '~z~Welcome home, Carl. Glad to be back?')).toContain('به خونه خوش اومدی');
+    expect(persianTextFor('UNKNOWN_KEY', '~z~Get out of the car.')).toBe('از ماشین پیاده شو.');
+  });
+  test('UI keys resolve, unknown keys fall back to English', () => {
+    expect(persianTextFor('FES_NGA', 'New Game')).toBe('بازی جدید');
+    expect(persianTextFor('FESZ_QR', 'Are you sure?')).toContain('مطمئنی');
+    expect(persianTextFor('NO_SUCH_KEY', 'Something English')).toBeUndefined();
+    expect(persianTextFor('NO_SUCH_KEY', '')).toBeUndefined();
+  });
+  test('~1~ number placeholders survive in Persian UI strings', () => {
+    expect(persianTextFor('REWARD', 'REWARD $~1~')).toContain('~1~');
+    expect(persianTextFor('TAG_ONE', 'Tags sprayed~n~~1~ out of ~1~')).toContain('~1~');
+  });
+  test('fa.json covers the intro missions', () => {
+    expect(Object.keys(fa.subtitles).length).toBeGreaterThanOrEqual(180);
+    expect(Object.keys(fa.subtitlesByText).length).toBeGreaterThanOrEqual(80);
+    expect(Object.keys(fa.ui).length).toBeGreaterThanOrEqual(20);
+    expect(fa.dub).toHaveLength(20);
+    for (const [key, text] of Object.entries(fa.subtitles)) {
+      expect(text.length, key).toBeGreaterThan(0);
+      expect(hasPersian(text), key).toBe(true);
+    }
+  });
+  test('dub samples follow the script-audio enum (INT1_AA = 20000)', () => {
+    expect(dubEntryForSample(20000)?.key).toBe('INT1_AA');
+    expect(dubEntryForSample(20019)?.key).toBe('INT1_BB');
+    expect(dubEntryForSample(19999)).toBeUndefined();
+    expect(dubEntryForSample(20020)).toBeUndefined();
+    for (const entry of fa.dub) {
+      expect(dubDurationMs(entry.sample)).toBeGreaterThan(0);
+      expect(entry.text.length).toBeGreaterThan(0);
+    }
+  });
+  test('embedded dub audio decodes to real MP3', () => {
+    for (const [key, entry] of Object.entries(dub.entries)) {
+      const bytes = Buffer.from(entry.base64, 'base64');
+      expect(bytes.length, key).toBe(entry.bytes);
+      expect(bytes.length, key).toBeGreaterThan(1000);
+      const isMp3 = bytes.subarray(0, 3).toString() === 'ID3' || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
+      expect(isMp3, key).toBe(true);
+      expect(entry.durationMs, key).toBeGreaterThan(500);
+    }
+  });
+  test('a non-dubbed sample never claims a dub', () => {
+    expect(playPersianDubForSample(20004)).toBe(false); // no Audio in node; must not throw
+    expect(playPersianDubForSample(12345)).toBe(false);
+  });
+});

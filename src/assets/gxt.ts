@@ -5,6 +5,7 @@
  * CKeyArray::Search hashes the upper-cased key with CKeyGen (the JAM CRC, a CRC-32 without its final inversion) and
  * binary-searches the sorted hashes. Strings are GXT characters, turned to text by GxtCharToUTF8's table. */
 import {requireAsset} from './binary';
+import {persianTextFor} from '../fa/persian';
 
 const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[n]=c>>>0;}return t;})();
 /** CKeyGen::GetUppercaseKey: the JAM CRC of the key in upper case. */
@@ -84,8 +85,11 @@ export class NativeText {
 let loading:Promise<NativeText>|undefined,current:NativeText|undefined;
 /** TheText once it has loaded. */
 export const loadedText=()=>current;
-/** TheText.Get(key), or the port's own wording until the text has loaded. */
-export function gxtText(key:string,fallback:string){return current?.get(key)||fallback;}
+/** TheText.Get(key), or the port's own wording until the text has loaded. GTAIR: a Persian entry in fa.json wins. */
+export function gxtText(key:string,fallback:string){
+ const native=current?.get(key)||fallback;
+ return persianTextFor(key,native)??native;
+}
 /** CMessages::InsertNumberInString: each ~1~ in turn takes the next number (-1 past the ones given). */
 export function insertNumbers(text:string,...numbers:number[]){let i=0;return text.replace(/~1~/g,()=>String(numbers[i++]??-1));}
 /** The controls a ~k~ token names, as the browser binds them; any other shows its action name. */
