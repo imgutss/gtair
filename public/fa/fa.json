@@ -363,160 +363,160 @@
    "sample": 20000,
    "file": "intro-01.mp3",
    "text": "منو که می‌شناسی. جنس خالصه. ارزششو نگه دار، واقعی بمون.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 6482
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 3820
   },
   {
    "key": "INT1_AB",
    "sample": 20001,
    "file": "intro-02.mp3",
    "text": "می‌خوای تو رانندگی کنی؟",
-   "speaker": "espeak-ng fa",
-   "durationMs": 2289
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 1416
   },
   {
    "key": "INT1_AC",
    "sample": 20002,
    "file": "intro-03.mp3",
    "text": "آره، خوبه.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 1719
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 430
   },
   {
    "key": "INT1_AD",
    "sample": 20003,
    "file": "intro-04.mp3",
    "text": "هنوز ماشین دوست داری؟",
-   "speaker": "espeak-ng fa",
-   "durationMs": 2223
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 1242
   },
   {
    "key": "INT1_AE",
    "sample": 20004,
    "file": "intro-05.mp3",
    "text": "همیشه عاشق ماشین بودم، داداش.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 3324
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 2101
   },
   {
    "key": "INT1_AF",
    "sample": 20005,
    "file": "intro-06.mp3",
    "text": "فکر می‌کردم تو لیبرتی به ماشین احترام نمی‌ذارن. اونجا چی سوار می‌شدی؟",
-   "speaker": "espeak-ng fa",
-   "durationMs": 6626
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 3994
   },
   {
    "key": "INT1_AG",
    "sample": 20006,
    "file": "intro-07.mp3",
    "text": "مترو.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 956
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 534
   },
   {
    "key": "INT1_AH",
    "sample": 20007,
    "file": "intro-08.mp3",
    "text": "هاها! این داداش منه. رسیدیم.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 3703
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 1892
   },
   {
    "key": "INT1_AI",
    "sample": 20008,
    "file": "intro-09.mp3",
    "text": "بالاس‌ها! تیراندازی از ماشین! دارن میان!",
-   "speaker": "espeak-ng fa",
-   "durationMs": 4497
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 2810
   },
   {
    "key": "INT1_AJ",
    "sample": 20009,
    "file": "intro-10.mp3",
    "text": "آه، لعنت! ماشینم!",
-   "speaker": "espeak-ng fa",
-   "durationMs": 2649
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 1428
   },
   {
    "key": "INT1_AK",
    "sample": 20010,
    "file": "intro-11.mp3",
    "text": "باید برگردیم محله، اینجا خیلی شلوغه!",
-   "speaker": "espeak-ng fa",
-   "durationMs": 3845
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 2345
   },
   {
    "key": "INT1_AL",
    "sample": 20011,
    "file": "intro-12.mp3",
    "text": "اینجا خیلی شلوغه.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 1970
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 1498
   },
   {
    "key": "INT1_AM",
    "sample": 20012,
    "file": "intro-13.mp3",
    "text": "فکر می‌کردم اینجا زمین فامیلیزه؟",
-   "speaker": "espeak-ng fa",
-   "durationMs": 3100
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 2310
   },
   {
    "key": "INT1_AN",
    "sample": 20013,
    "file": "intro-14.mp3",
    "text": "آره، فامیلیز تمپل درایوه، دیگه باهاشون نمی‌گردیم.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 5188
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 3587
   },
   {
    "key": "INT1_AO",
    "sample": 20014,
    "file": "intro-15.mp3",
    "text": "واقعاً همه‌چی عوض شده. چطوری برگردیم خونه؟",
-   "speaker": "espeak-ng fa",
-   "durationMs": 4767
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 3065
   },
   {
    "key": "INT1_AP",
    "sample": 20015,
    "file": "intro-16.mp3",
    "text": "یه دوچرخه بردار و رکاب بزن. حتی تو هم اینو یادت نرفته.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 5985
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 3518
   },
   {
    "key": "INT1_AQ",
    "sample": 20016,
    "file": "intro-17.mp3",
    "text": "دنبال من بیا!",
-   "speaker": "espeak-ng fa",
-   "durationMs": 1596
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 975
   },
   {
    "key": "INT1_AR",
    "sample": 20017,
    "file": "intro-18.mp3",
    "text": "ماشین قشنگیه، اسموک.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 2533
+   "speaker": "piper fa_IR-amir-medium (CJ)",
+   "durationMs": 1858
   },
   {
    "key": "INT1_BA",
    "sample": 20018,
    "file": "intro-19.mp3",
    "text": "یاد قدیما افتادی، نه سی‌جی؟ آره!",
-   "speaker": "espeak-ng fa",
-   "durationMs": 3776
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 2531
   },
   {
    "key": "INT1_BB",
    "sample": 20019,
    "file": "intro-20.mp3",
    "text": "سی‌جی، اینجا مواظب پشت سرت باش.",
-   "speaker": "espeak-ng fa",
-   "durationMs": 3476
+   "speaker": "piper fa_IR-gyro-medium (Big Smoke)",
+   "durationMs": 2171
   }
  ]
 }
