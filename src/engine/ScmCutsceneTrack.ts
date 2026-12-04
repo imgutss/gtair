@@ -96,6 +96,10 @@ export class ScmCutsceneTrack {
  pause(pause:boolean){this.paused=pause;if(this.state==='playing')this.stream?.pause(pause);}
  /** IsCutsceneTrackActive. */
  get active(){return this.status!==S8;}
+ /** The audio track's play time in ms while it is playing (the stream's own clock — the AudioContext's, which runs
+  * in real time), else undefined. GTAIR v2.9.1: the cutscene subtitles fire on this, so they cannot drift from the
+  * voices when the game clock runs slow (FixedClock caps a frame at 0.1 s). */
+ get audioPlayedMs():number|undefined{return this.state==='playing'?this.trackPlayTime():undefined;}
  /** GetCutsceneTrackStatus: 1 loading, 2 loaded, 3 playing, 4 stopping, else 0. */
  get reportedStatus(){
   switch(this.status){

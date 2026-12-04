@@ -1,5 +1,5 @@
 import { Group, type Object3D, type Scene } from 'three';
-import { readCutsceneFile, readCutsceneCameraPaths, type CutsceneDefinition, type CutsceneCameraPaths } from '../assets/cutscene';
+import { readCutsceneFile, readCutsceneCameraPaths, type CutsceneDefinition, type CutsceneCameraPaths, type CutsceneText } from '../assets/cutscene';
 import { readIfp, type AnimationPackage } from '../assets/ifp';
 import { decodeCutsceneBundle } from '../assets/cutsceneBundle';
 import type { DffModel } from '../assets/dff';
@@ -61,6 +61,11 @@ export class CutscenePlayer {
  running = false; timerSeconds = 0;
  /** ms_currTextOutput, and g_bCutSceneFinishing. */
  private textIndex = 0; private finishing = false;
+ /** GTAIR v2.9.1: a Persian re-timing of the .cut text cues (fa.json cutsceneCues), replacing the definition's
+  * English-authored times while Persian is on; undefined keeps the original cues. */
+ private textOverride?: readonly CutsceneText[];
+ /** Replace the text cues this cutscene fires (or clear the replacement). */
+ setTextTiming(texts: readonly CutsceneText[] | undefined) { this.textOverride = texts; }
  /** ms_wasCutsceneSkipped. */
  skipped = false;
  /** The host's part of LoadCutSceneFile once the .cut is read: the offset's scene (CStreaming::LoadScene) and the
@@ -191,16 +196,20 @@ export class CutscenePlayer {
   }
  }
  /** One frame of Update_overlay: `seconds` is the frame's time step unclipped, `timeStep` in 50ths (the camera's). The
-  * callbacks are the host's: a line to show (CMessages::AddMessageJump) and the fade at the end. */
- update(seconds: number, timeStep: number, say: (key: string, durationMs: number) => void, fadeOut: (ms: number) => void) {
+  * callbacks are the host's: a line to show (CMessages::AddMessageJump) and the fade at the end. `audioMs` is the
+  * cutscene audio track's own play time when one is playing: the text cues fire on it, so the subtitles cannot drift
+  * from the voices when the game clock runs slow (FixedClock caps a frame at 0.1 s, so a slow device plays the
+  * cutscene in slow motion while the audio runs in real time); the camera, effects and fade stay on the timer. */
+ update(seconds: number, timeStep: number, say: (key: string, durationMs: number) => void, fadeOut: (ms: number) => void, audioMs?: number) {
   if (this.state !== 'loaded') return;
   if (this.starting) this.setup();
   if (!this.running) return;
   this.timerSeconds += seconds;
-  const ms = Math.trunc(this.timerSeconds * 1000), texts = this.definition!.texts;
+  const ms = Math.trunc(this.timerSeconds * 1000), texts = this.textOverride ?? this.definition!.texts;
   for (const member of this.cast) member.sample?.(this.timerSeconds);
   this.serviceEffects(ms);
-  if (this.textIndex < texts.length && ms >= texts[this.textIndex].start) { const text = texts[this.textIndex++]; say(text.key, text.duration); }
+  const textMs = audioMs ?? ms;
+  if (this.textIndex < texts.length && textMs >= texts[this.textIndex].start) { const text = texts[this.textIndex++]; say(text.key, text.duration); }
   const camera = this.camera!;
   camera.process(timeStep);
   if (!camera.finished && ms + FINISH_FADE_MS > camera.finishTime && !this.finishing) { this.finishing = true; fadeOut(FINISH_FADE_MS); }
@@ -224,6 +233,7 @@ export class CutscenePlayer {
   this.load = undefined; this.disposeCast();
   this.state = 'none'; this.name = undefined; this.definition = undefined; this.paths = undefined; this.camera = undefined;
   this.running = false; this.starting = false; this.timerSeconds = 0; this.textIndex = 0; this.finishing = false; this.track = -1;
+  this.textOverride = undefined;
  }
  /** Each cast member's model and its frame count, for the dev hook. */
  castFrames() { return this.cast.map(member => `${member.model}:${member.frames}`); }

@@ -56289,5 +56289,273 @@
   "WILL": "ویلوفیلد",
   "WDS": "ویلوفیلد",
   "ODOCK": "اسکله اوشن"
+ },
+ "cutsceneCues": {
+  "intro1a": [
+   {
+    "duration": 3320,
+    "key": "INT1A17",
+    "start": 19460
+   },
+   {
+    "duration": 1620,
+    "key": "INT1A02",
+    "start": 25400
+   },
+   {
+    "duration": 1774,
+    "key": "INT1A03",
+    "start": 29490
+   },
+   {
+    "duration": 2360,
+    "key": "INT1A05",
+    "start": 46320
+   },
+   {
+    "duration": 3360,
+    "key": "INT1A06",
+    "start": 48480
+   },
+   {
+    "duration": 9700,
+    "key": "INT1A07",
+    "start": 53540
+   },
+   {
+    "duration": 3140,
+    "key": "INT1A08",
+    "start": 63040
+   },
+   {
+    "duration": 2040,
+    "key": "INT1A09",
+    "start": 66540
+   },
+   {
+    "duration": 4200,
+    "key": "INT1A10",
+    "start": 68380
+   },
+   {
+    "duration": 2260,
+    "key": "INT1A11",
+    "start": 72380
+   },
+   {
+    "duration": 5040,
+    "key": "INT1A12",
+    "start": 74440
+   },
+   {
+    "duration": 2320,
+    "key": "INT1A13",
+    "start": 79960
+   },
+   {
+    "duration": 3860,
+    "key": "INT1A14",
+    "start": 82080
+   },
+   {
+    "duration": 2460,
+    "key": "INT1A15",
+    "start": 86200
+   },
+   {
+    "duration": 3420,
+    "key": "INT1A16",
+    "start": 88460
+   }
+  ],
+  "intro1b": [
+   {
+    "duration": 3540,
+    "key": "INT1B25",
+    "start": 1940
+   },
+   {
+    "duration": 4100,
+    "key": "INT1B00",
+    "start": 9360
+   },
+   {
+    "duration": 2160,
+    "key": "INT1B26",
+    "start": 13260
+   },
+   {
+    "duration": 2960,
+    "key": "INT1B01",
+    "start": 19240
+   },
+   {
+    "duration": 4600,
+    "key": "INT1B02",
+    "start": 22000
+   },
+   {
+    "duration": 2340,
+    "key": "INT1B03",
+    "start": 26400
+   },
+   {
+    "duration": 2520,
+    "key": "INT1B04",
+    "start": 28540
+   },
+   {
+    "duration": 1580,
+    "key": "INT1B05",
+    "start": 30860
+   },
+   {
+    "duration": 3520,
+    "key": "INT1B06",
+    "start": 32700
+   },
+   {
+    "duration": 1091,
+    "key": "INT1B07",
+    "start": 34641
+   },
+   {
+    "duration": 2660,
+    "key": "INT1B08",
+    "start": 36020
+   },
+   {
+    "duration": 2620,
+    "key": "INT1B09",
+    "start": 38480
+   },
+   {
+    "duration": 1060,
+    "key": "INT1B10",
+    "start": 40900
+   },
+   {
+    "duration": 2980,
+    "key": "INT1B11",
+    "start": 41760
+   },
+   {
+    "duration": 2440,
+    "key": "INT1B13",
+    "start": 44540
+   },
+   {
+    "duration": 1840,
+    "key": "INT1B15",
+    "start": 46780
+   },
+   {
+    "duration": 1200,
+    "key": "INT1B16",
+    "start": 48420
+   },
+   {
+    "duration": 1240,
+    "key": "INT1B17",
+    "start": 49420
+   },
+   {
+    "duration": 1900,
+    "key": "INT1B18",
+    "start": 50460
+   },
+   {
+    "duration": 2540,
+    "key": "INT1B29",
+    "start": 52160
+   },
+   {
+    "duration": 4120,
+    "key": "INT1B19",
+    "start": 54500
+   },
+   {
+    "duration": 766,
+    "key": "INT1B20",
+    "start": 57458
+   },
+   {
+    "duration": 3460,
+    "key": "INT1B21",
+    "start": 59560
+   },
+   {
+    "duration": 5840,
+    "key": "INT1B22",
+    "start": 62820
+   },
+   {
+    "duration": 2920,
+    "key": "INT1B23",
+    "start": 68460
+   },
+   {
+    "duration": 3860,
+    "key": "INT1B24",
+    "start": 71180
+   }
+  ],
+  "intro2a": [
+   {
+    "duration": 1600,
+    "key": "INT2A02",
+    "start": 3260
+   },
+   {
+    "duration": 5200,
+    "key": "INT2A03",
+    "start": 4660
+   },
+   {
+    "duration": 520,
+    "key": "INT2A04",
+    "start": 9660
+   },
+   {
+    "duration": 2440,
+    "key": "INT2A05",
+    "start": 9980
+   },
+   {
+    "duration": 3720,
+    "key": "INT2A99",
+    "start": 12220
+   },
+   {
+    "duration": 1780,
+    "key": "INT2A06",
+    "start": 15740
+   },
+   {
+    "duration": 3240,
+    "key": "INT2A07",
+    "start": 17320
+   },
+   {
+    "duration": 2940,
+    "key": "INT2A08",
+    "start": 20360
+   },
+   {
+    "duration": 780,
+    "key": "INT2A09",
+    "start": 24300
+   },
+   {
+    "duration": 2520,
+    "key": "INT2A10",
+    "start": 24880
+   },
+   {
+    "duration": 3273,
+    "key": "INT2A11",
+    "start": 30421
+   }
+  ]
  }
 }

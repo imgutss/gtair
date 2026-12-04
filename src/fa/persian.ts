@@ -62,7 +62,13 @@ export interface FaDictionary {
   gxtFa?: Record<string, string>;
   /** GTAIR v2.7: zone info-label -> Persian name (e.g. SAN_AND -> سن آندریاس). */
   zones?: Record<string, string>;
+  /** GTAIR v2.9.1: the intro cutscenes' text cues re-timed to the Persian dub audio (per-line transcription of the
+   * Persian cutscene tracks), keyed by cutscene name (lowercase, e.g. intro1a). Only the timing changes — the
+   * subtitle text stays the by-key entry. English mode keeps the .cut's own times. */
+  cutsceneCues?: Record<string, FaCutsceneCue[]>;
 }
+/** One re-timed cutscene text cue: the .cut's key with its start/duration in the Persian audio's time. */
+export interface FaCutsceneCue { key: string; start: number; duration: number }
 interface DubManifest {
   entries: Record<string, { sample: number; file: string; durationMs: number; bytes: number; base64: string }>;
 }
@@ -125,6 +131,12 @@ export function persianTextFor(key: string, english: string): string | undefined
   const stripped = stripGxtTags(english);
   if (!stripped) return undefined;
   return dictionary.subtitlesByText[stripped] ?? dictionary.uiByText[stripped];
+}
+/** The Persian re-timing for a cutscene's text cues, or undefined (English mode, or no re-timing for it). */
+export function cutsceneCueTiming(name: string): FaCutsceneCue[] | undefined {
+  if (!isPersianEnabled() || !dictionary) return undefined;
+  const cues = dictionary.cutsceneCues?.[name.toLowerCase()];
+  return cues && cues.length ? cues : undefined;
 }
 /** Persian for a plain UI string (a DOM label, not a GXT key), from fa.json's
  * uiByText. The English back when Persian is off, the dictionary is not

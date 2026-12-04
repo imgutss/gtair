@@ -23,7 +23,7 @@ import {nativeBodyMovementModifier} from './simulation/nativeBodyMovement';
 import {FALLEN_LAMPPOST_SOLVER_GROUPS} from './simulation/solverGroups';
 import {carRollsOverProp} from './simulation/vehiclePropContacts';
 import {controlNameOf,controlNaming,controlsNamedIn,gxtHudText,gxtText,insertNumbers,loadedText,setControlNaming,setTouchText,useTouchControlNames} from './assets/gxt';
-import {dubDurationMs,initPersian,isPersianDubEnabled,isPersianEnabled,persianUiText,playPersianDubForSample,prefetchPersianDubForSample,stopPersianDub} from './fa/persian';
+import {cutsceneCueTiming,dubDurationMs,initPersian,isPersianDubEnabled,isPersianEnabled,persianUiText,playPersianDubForSample,prefetchPersianDubForSample,stopPersianDub} from './fa/persian';
 import {scriptVehicleAttackTarget} from './simulation/scriptVehicleAttackTarget';
 import {ScriptTextLayer} from './ui/ScriptTextLayer';
 import {populationOutsideView} from './render/populationVisibility';
@@ -5124,7 +5124,7 @@ async function boot() {
       // on its spline.
       if(cutscenes&&cutscenes.state==='loaded'&&cutsceneSceneReady()){
        const g=mission.runtime.game,wasRunning=cutscenes.running,m=mission;
-       cutscenes.update(scriptStepMs/1000,scriptStepMs/20,(key,ms)=>{if(g.showSubtitles)g.messages.addMessageJump(key,ms,1,true,gameTimeExact);},ms=>m.fadeCamera(ms,0,gameTimeExact));
+       cutscenes.update(scriptStepMs/1000,scriptStepMs/20,(key,ms)=>{if(g.showSubtitles)g.messages.addMessageJump(key,ms,1,true,gameTimeExact);},ms=>m.fadeCamera(ms,0,gameTimeExact),g.cutsceneTrack.audioPlayedMs);
        if(!wasRunning&&cutscenes.running&&cutscenes.track>=0)g.cutsceneTrack.play();
        if(cutscenes.running&&cutsceneSkipNow)cutscenes.skip();
       }
@@ -6276,7 +6276,11 @@ async function boot() {
                 return {model:built.model,textures:built.textures};}
                // LoadCutSceneFile: the offset's scene (CStreaming::LoadScene) and the extra colour (StartExtraColour, or
                // StopExtraColour for a cutscene that names none).
-               cutscenes.onDefinition=d=>{if(d.extraColour!==undefined)localLighting.startExtraColour(d.extraColour,false);else localLighting.stopExtraColour(false);requestCutsceneScene(d.offset);};
+               const cutscenePlayer=cutscenes;
+               cutscenes.onDefinition=d=>{if(d.extraColour!==undefined)localLighting.startExtraColour(d.extraColour,false);else localLighting.stopExtraColour(false);requestCutsceneScene(d.offset);
+                // GTAIR v2.9.1: the intro cutscenes' text cues re-timed to the Persian dub audio (fa.json cutsceneCues)
+                // replace the .cut's English-authored times while Persian is on; English keeps the original cues.
+                cutscenePlayer.setTextTiming(isPersianEnabled()?cutsceneCueTiming(cutscenePlayer.name??''):undefined);};
                // The .cut's effects through the world's particle manager (FxManager_c::CreateFxSystem with the bone's
                // matrix as parent, ignoring the bounding checks as LoadCutsceneData_loading asks).
                type Fx=import('./simulation/fx/NativeFx').NativeFxSystem;
