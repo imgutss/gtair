@@ -413,7 +413,7 @@ import {CAR_REFLECTIONS} from './assets/nativeCarEnvMap';
 import {stickSteering} from './input/stickSteering';
 import {touchHaptic} from './input/haptics';
 import {roadShake,thunderShake} from './engine/nativePadShakes';
-import {AutoQuality,QUALITY_PRESETS,devicePreset,lowerPreset,type QualityContext} from './core/autoQuality';
+import {AutoQuality,QUALITY_PRESETS,devicePreset,lowerPreset,qualityChanged,type QualityContext} from './core/autoQuality';
 import {DynamicResolution,scaledRatio} from './core/dynamicResolution';
 /** The player's blob among the peds' (their ids are their own, from 0). */
 const PLAYER_SHADOW_ID=-1;
@@ -3306,7 +3306,13 @@ async function boot() {
      if(row===menu.selectedRow){input.hold('MenuSelect');input.releaseAfterFrame('MenuSelect');}
      else{menu.selectedRow=row;menus!.onSound?.('highlight');}
     });}
-   touchPanel=touchSettingsPanel(()=>touchSettings,next=>{touchSettings=next;saveTouchSettings(next);touch.apply(next);useTouchControlNames(true,next.steering);applyMouseSettings();applyResolution();applyVisualEffects();},
+   touchPanel=touchSettingsPanel(()=>touchSettings,next=>{
+    // A quality setting the player sets is chosen: the first play's measure leaves it be (autoQuality.ts), so stop
+    // the measure the boot started before the player chose — otherwise it would step the choice back down a window
+    // later and the setting would look as if it had reverted itself. A change that touches no quality setting
+    // leaves the measure running.
+    if(qualityChanged(touchSettings,next))autoQuality=undefined;
+    touchSettings=next;saveTouchSettings(next);touch.apply(next);useTouchControlNames(true,next.steering);applyMouseSettings();applyResolution();applyVisualEffects();},
     ()=>{hud.setMenu(false);armBackButton();touch.adjust(()=>{hud.setMenu(true);touchPanel?.refresh();});});hud.element.querySelector('.controls-panel')?.prepend(touchPanel.element);hud.element.querySelector('.display-panel')?.prepend(touchPanel.display);
    // A phone's short screen puts the touch buttons where the PC HUD's wanted stars sit (175 px down): they hang under
    // the clock, money and bars instead, wherever those end.

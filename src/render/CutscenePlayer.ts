@@ -197,21 +197,32 @@ export class CutscenePlayer {
  }
  /** One frame of Update_overlay: `seconds` is the frame's time step unclipped, `timeStep` in 50ths (the camera's). The
   * callbacks are the host's: a line to show (CMessages::AddMessageJump) and the fade at the end. `audioMs` is the
-  * cutscene audio track's own play time when one is playing: the text cues fire on it, so the subtitles cannot drift
-  * from the voices when the game clock runs slow (FixedClock caps a frame at 0.1 s, so a slow device plays the
-  * cutscene in slow motion while the audio runs in real time); the camera, effects and fade stay on the timer. */
+  * cutscene audio track's own play time when one is playing: the text cues fire on it, and the picture follows it
+  * too — the cast, the camera, the effects and the fade — so the video cannot drift from the voices when the game
+  * clock runs slow (FixedClock caps a frame at 0.1 s, so a slow device plays the cutscene in slow motion while the
+  * audio runs in real time). Without a track the game timer drives the picture, as before. */
  update(seconds: number, timeStep: number, say: (key: string, durationMs: number) => void, fadeOut: (ms: number) => void, audioMs?: number) {
   if (this.state !== 'loaded') return;
   if (this.starting) this.setup();
   if (!this.running) return;
-  this.timerSeconds += seconds;
+  const camera = this.camera!;
+  // The picture follows the audio clock while a track is playing: the subtitles already fired on it (v2.9.1),
+  // which is why they matched the voices while the picture did not. The picture advances toward the audio time
+  // in clamped steps: never backwards, and never more than half a second a frame, so a late audio start
+  // fast-forwards instead of jumping, and a track that starts more than a second behind the picture snaps the
+  // picture back to it rather than freezing it for seconds. Once the camera has finished (a skip, or the spline's
+  // end) the audio no longer moves it, so a skip cannot be undone by a still-playing track.
+  const audioDrives = audioMs !== undefined && !camera.finished;
+  const targetSeconds = audioDrives ? audioMs / 1000 : this.timerSeconds + seconds;
+  const delta = targetSeconds - this.timerSeconds;
+  const stepSeconds = delta >= 0 ? Math.min(0.5, delta) : delta <= -1 ? delta : 0;
+  this.timerSeconds += stepSeconds;
   const ms = Math.trunc(this.timerSeconds * 1000), texts = this.textOverride ?? this.definition!.texts;
   for (const member of this.cast) member.sample?.(this.timerSeconds);
   this.serviceEffects(ms);
   const textMs = audioMs ?? ms;
   if (this.textIndex < texts.length && textMs >= texts[this.textIndex].start) { const text = texts[this.textIndex++]; say(text.key, text.duration); }
-  const camera = this.camera!;
-  camera.process(timeStep);
+  camera.process(audioDrives ? stepSeconds * 50 : timeStep);
   if (!camera.finished && ms + FINISH_FADE_MS > camera.finishTime && !this.finishing) { this.finishing = true; fadeOut(FINISH_FADE_MS); }
  }
  /** HasCutsceneFinished: the camera at the spline's end. */

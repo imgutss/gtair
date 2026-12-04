@@ -1,6 +1,7 @@
 import type {Input} from './Input';
 import {gyroLook} from './gyroAim';
-import {ANALOG_SENSITIVITY_RANGE,BUTTON_SCALE_RANGE,DEFAULT_TOUCH,DRAW_DISTANCE_RANGE,LAYOUT_RANGE,LOOK_SPEED_RANGE,tiltSteering,type LayoutEntry,type TouchSettings} from './touchSettings';
+import {ANALOG_SENSITIVITY_RANGE,BUTTON_SCALE_RANGE,DEFAULT_TOUCH,DRAW_DISTANCE_RANGE,LAYOUT_RANGE,LOOK_SPEED_RANGE,parseEffects,tiltSteering,type LayoutEntry,type TouchSettings} from './touchSettings';
+import {qualitySettingsFor} from '../core/autoQuality';
 import {setTouchWidgetArt,touchIconSvg,touchWidgetArtHtml,useTouchWidgetAtlas,type TouchIcon} from './touchIcons';
 import type {TouchWidgetArt} from './touchWidgetArt';
 import {touchHaptic} from './haptics';
@@ -769,7 +770,11 @@ export function touchSettingsPanel(current:()=>TouchSettings,change:(settings:To
  // A quality setting set by the player is chosen: the first play's measure leaves them be.
  resolution.onchange=()=>update({resolution:resolution.value==='high'||resolution.value==='low'?resolution.value:'standard',qualityChosen:true,wheelMeasured:true,flightMeasured:true});
  density.onchange=()=>update({density:density.value==='full'||density.value==='low'?density.value:'medium',qualityChosen:true,wheelMeasured:true,flightMeasured:true});
- effects.onchange=()=>update({effects:effects.value==='low'||effects.value==='medium'?effects.value:'high',qualityChosen:true,wheelMeasured:true,flightMeasured:true});
+ // v2.9 offered Ultra and Extreme in this select but the handler only kept low and medium, so tapping either wrote
+ // high and the dropdown showed High again: the mode never stuck and never changed the picture. The level now
+ // keeps, and brings its preset with it (Ultra and Extreme draw to 100, High to 70; Extreme takes the sharpest
+ // resolution too), so the top levels are visibly further — and Extreme visibly sharper — as well as brighter.
+ effects.onchange=()=>update({...qualitySettingsFor(parseEffects(effects.value)),qualityChosen:true,wheelMeasured:true,flightMeasured:true});
  drawDistance.oninput=()=>update({drawDistance:Number(drawDistance.value),qualityChosen:true,wheelMeasured:true,flightMeasured:true});
  reflections.onchange=()=>update({carReflections:reflections.checked,qualityChosen:true,wheelMeasured:true,flightMeasured:true});
  shadows.onchange=()=>update({shadows:shadows.checked,qualityChosen:true,wheelMeasured:true,flightMeasured:true});

@@ -9,15 +9,29 @@
  * or at the wheel and not in the air, steps down too. Each is measured once; a player who sets any of them has chosen. */
 import type {TouchSettings} from '../input/touchSettings';
 /** The presets below the game's own: the port's middling Draw Distance and its weakest device's settings.
- * GTAIR v2.9: ultra and high join them, so autoQuality can step a struggling phone down from the two new
+ * GTAIR v2.9: ultra and extreme join them, so autoQuality can step a struggling phone down from the two new
  * top levels one preset at a time (extreme -> ultra -> high -> medium -> low) instead of dropping it
- * straight to medium. */
-export const QUALITY_PRESETS:Readonly<Record<'ultra'|'high'|'medium'|'low',Partial<TouchSettings>>>={
+ * straight to medium, and so a player picking a level takes its draw distance with it. */
+export const QUALITY_PRESETS:Readonly<Record<'extreme'|'ultra'|'high'|'medium'|'low',Partial<TouchSettings>>>={ 
+ extreme:{effects:'extreme',drawDistance:100},
  ultra:{effects:'ultra',drawDistance:100},
  high:{effects:'high',drawDistance:70},
  medium:{effects:'medium',drawDistance:55},
  low:{effects:'low',drawDistance:20,resolution:'low',density:'low',carReflections:false,shadows:false},
 };
+/** The settings a player picking a Visual Effects level takes: the preset's draw distance (Ultra and Extreme draw
+ * to 100, High to 70), and the sharpest resolution for Extreme — the one knob that sets it apart from Ultra once
+ * the draw distance is already at its furthest, so the two top levels look different from each other as well as
+ * from High. A step down never takes this (lowerPreset): it only lowers. */
+export function qualitySettingsFor(level:TouchSettings['effects']):Partial<TouchSettings>{
+ return {...QUALITY_PRESETS[level],...(level==='extreme'?{resolution:'high' as const}:{})};
+}
+/** Whether a settings change touched a quality setting (visual effects, draw distance, resolution, population, car
+ * reflections, shadows, adaptive resolution): one the player set is chosen, and the first play's measure leaves it
+ * be — so the host stops the measure when this says so, instead of stepping the choice back down a window later. */
+export function qualityChanged(prev:TouchSettings,next:TouchSettings):boolean{
+ return prev.effects!==next.effects||prev.drawDistance!==next.drawDistance||prev.resolution!==next.resolution||prev.density!==next.density||prev.carReflections!==next.carReflections||prev.shadows!==next.shadows||prev.dynamicResolution!==next.dynamicResolution;
+}
 /** The preset a step down from the settings now, or none from the lowest. */
 export function lowerPreset(settings:Pick<TouchSettings,'effects'>):'ultra'|'high'|'medium'|'low'|undefined{
  return settings.effects==='extreme'?'ultra':settings.effects==='ultra'?'high':settings.effects==='high'?'medium':settings.effects==='medium'?'low':undefined;

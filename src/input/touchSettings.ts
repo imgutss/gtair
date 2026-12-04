@@ -51,6 +51,13 @@ export interface TouchSettings {steering:TouchSteering;aimAssist:boolean;lookSpe
  /** Whether the player has picked a steering method (the port asks the first time at the wheel). */
  steeringChosen:boolean}
 export const DEFAULT_TOUCH:TouchSettings={steering:'stick',aimAssist:true,lookSpeed:1,buttonScale:1,vibration:true,density:'medium',effects:'high',drawDistance:DRAW_DISTANCE_DEFAULT,autoClimb:true,analogSensitivity:27,qualityChosen:false,wheelMeasured:false,flightMeasured:false,invertLook:false,gyroAim:false,resolution:'standard',carReflections:true,shadows:true,dynamicResolution:true,layout:{},steeringChosen:false};
+/** The Visual Effects value a setting keeps: low, medium, high, ultra or extreme; anything else is high, the
+ * game's own. One validator for the stored settings and the panel's select, so the two cannot drift apart — v2.9
+ * offered Ultra and Extreme in the select while its handler only kept low and medium, so tapping either wrote high
+ * and the dropdown showed High again. */
+export function parseEffects(value:unknown):TouchSettings['effects']{
+ return value==='low'||value==='medium'||value==='ultra'||value==='extreme'?value:'high';
+}
 /** A moved button: how far across and down, and (when resized) its size against the others'. */
 export type LayoutEntry=readonly [number,number]|readonly [number,number,number];
 /** How far a button may be moved from its place (most of the way across a sideways screen and up it), and resized. */
@@ -78,7 +85,7 @@ export function parseTouchSettings(value:unknown):TouchSettings{
   lookSpeed:clamp(data.lookSpeed,LOOK_SPEED_RANGE,DEFAULT_TOUCH.lookSpeed),buttonScale:clamp(data.buttonScale,BUTTON_SCALE_RANGE,DEFAULT_TOUCH.buttonScale),
   vibration:typeof data.vibration==='boolean'?data.vibration:DEFAULT_TOUCH.vibration,
   density:data.density==='full'||data.density==='low'||data.density==='medium'?data.density:DEFAULT_TOUCH.density,
-  effects:data.effects==='low'||data.effects==='medium'||data.effects==='ultra'||data.effects==='extreme'?data.effects:'high',
+  effects:parseEffects(data.effects),
   drawDistance:Math.round(clamp(data.drawDistance,DRAW_DISTANCE_RANGE,DRAW_DISTANCE_DEFAULT)),
   autoClimb:typeof data.autoClimb==='boolean'?data.autoClimb:DEFAULT_TOUCH.autoClimb,
   analogSensitivity:Math.round(clamp(data.analogSensitivity,ANALOG_SENSITIVITY_RANGE,DEFAULT_TOUCH.analogSensitivity)),
