@@ -102,4 +102,4 @@ copies byte-for-byte. Validation: 680 tests / 143 files pass, normal-CJ gameplay
 and Santa Maria browser checks pass, and production smoke verification passes
 with no external runtime requests. The optional fat-player browser case was
 skipped because its separate reference-directory environment was not supplied.
-Logs: `/tmp/web-gta-primitive-lighting-{unit,browser,production}.log`.
+Logs: `/tmp/gtair-primitive-lighting-{unit,browser,production}.log`.

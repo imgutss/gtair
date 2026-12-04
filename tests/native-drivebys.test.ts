@@ -9,7 +9,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 
 async function loadIfp(){
-  const temporary=await mkdtemp(join(tmpdir(),'web-gta-driveby-'));
+  const temporary=await mkdtemp(join(tmpdir(),'gtair-driveby-'));
   try{
     await build({input:resolve('src/assets/ifp.ts'),platform:'node',output:{file:join(temporary,'ifp.mjs'),format:'esm'}});
     return await import(pathToFileURL(join(temporary,'ifp.mjs')).href);

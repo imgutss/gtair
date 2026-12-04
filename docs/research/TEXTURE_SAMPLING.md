@@ -116,4 +116,4 @@ check rules out disagreement between stored flags and decoded base pixels; it
 does not prove original-game blend ordering, alpha thresholds, decoder byte
 parity against an independent decoder, or sampling parity. Evidence:
 `$GTA_CONTENT_DIR/texture-alpha.json` and
-`/tmp/web-gta-texture-alpha.log`.
+`/tmp/gtair-texture-alpha.log`.

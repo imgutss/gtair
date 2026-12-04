@@ -7,7 +7,7 @@ test('actual FAM1 animation is captured and projected with stable candidate sphe
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/tests/fixtures/native-shadow.html');
  const result=await page.evaluate(input=>(window as any).nativeShadowProbe(input),{dff:[...dff],ifp:[...ifp]});
- await writeFile('/tmp/web-gta-native-shadow-framing.json',JSON.stringify(result,null,2));
+ await writeFile('/tmp/gtair-native-shadow-framing.json',JSON.stringify(result,null,2));
  expect(result.tracks).toBe(32);expect(result.samples).toHaveLength(192);
  for(const sample of result.samples)expect(sample.pixels).toBeGreaterThan(100);
  const padded=result.samples.filter((sample:{scale:number})=>sample.scale===1.1);
@@ -21,7 +21,7 @@ test('actual FAM1 animation is captured and projected with stable candidate sphe
  await page.locator('canvas').screenshot({path:'artifacts/native-fam1-shadow.png'});
  await page.locator('canvas').evaluate(canvas=>canvas.remove());
  const wall=await page.evaluate(input=>(window as any).nativeShadowProbe(input),{dff:[...dff],ifp:[...ifp],wall:true});
- await writeFile('/tmp/web-gta-native-wall-shadow.json',JSON.stringify(wall,null,2));
+ await writeFile('/tmp/gtair-native-wall-shadow.json',JSON.stringify(wall,null,2));
  expect(wall.firstMass).toBeGreaterThan(1000);expect(wall.secondMass).toBeGreaterThan(1000);expect(wall.changedPixels).toBeGreaterThan(100);
  expect(wall.hiddenMass).toBe(0);expect(wall.repeatChangedPixels).toBe(0);expect(errors).toEqual([]);
  await page.locator('canvas').screenshot({path:'artifacts/native-fam1-wall-shadow.png'});

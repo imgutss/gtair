@@ -39,4 +39,4 @@ signed bool conversion, duplicate precedence, unknown-name fallback, optional
 file validation and folder selection. All 683 tests / 144 files pass, four
 browser cases pass, and production build/smoke verification passes. The optional
 fat-player browser case was skipped without its separate reference directory.
-Logs: `/tmp/web-gta-surface-sprint-{unit,browser,production}.log`.
+Logs: `/tmp/gtair-surface-sprint-{unit,browser,production}.log`.

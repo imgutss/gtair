@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {build} from 'rolldown';
 const [input,...extra]=process.argv.slice(2);if(!input||extra.length)throw new Error('Usage: node scripts/content/audit-texture-bindings.mjs /absolute/content-depot');
-const depot=resolve(input),temp=await mkdtemp(join(tmpdir(),'web-gta-texture-bindings-'));
+const depot=resolve(input),temp=await mkdtemp(join(tmpdir(),'gtair-texture-bindings-'));
 try{
  const modules=['img','txd','ide','readModel'];
  await writeFile(join(temp,'entry.ts'),modules.map(name=>`export * from ${JSON.stringify(resolve('src/assets',name+'.ts'))};`).join('\n'));

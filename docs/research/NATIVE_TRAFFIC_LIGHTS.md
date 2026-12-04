@@ -57,10 +57,10 @@ control on region/model reset. Inspected
 `artifacts/native-grove-signal-phase2.png` shows group colors over Grove Street.
 
 701 tests / 150 files, two browser cases and production smoke pass. Logs:
-`/tmp/web-gta-traffic-light-all-unit.log`,
-`/tmp/web-gta-traffic-light-final-browser.log`,
-`/tmp/web-gta-traffic-light-production.log` and
-`/tmp/web-gta-traffic-light-audit.log`.
+`/tmp/gtair-traffic-light-all-unit.log`,
+`/tmp/gtair-traffic-light-final-browser.log`,
+`/tmp/gtair-traffic-light-production.log` and
+`/tmp/gtair-traffic-light-audit.log`.
 
 ## Vehicle approach rule
 
@@ -114,7 +114,7 @@ or lane-center estimates. Resolver tests separately cover missing owners,
 replacement on reload, the packed sentinel and independent slot addresses/signs.
 All 13 tests in the four focused files pass with `GTA_CONTENT_DIR` set, including
 the full-archive test; production build passes. Logs:
-`/tmp/web-gta-signal-route-tests.log` and `/tmp/web-gta-signal-route-build.log`.
+`/tmp/gtair-signal-route-tests.log` and `/tmp/gtair-signal-route-build.log`.
 
 ## Remaining work
 

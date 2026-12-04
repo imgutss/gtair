@@ -76,8 +76,8 @@ bindings from the selected scenes, not every model in the archive.
 
 The content regression checks all 2,750 scanned dictionaries, the 4/6 split and
 the Santa Maria chains/candidate dimensions against a temporary depot. Logs:
-`/tmp/web-gta-texture-bindings-audit.log` and
-`/tmp/web-gta-texture-bindings-regression.log`.
+`/tmp/gtair-texture-bindings-audit.log` and
+`/tmp/gtair-texture-bindings-regression.log`.
 
 No native assets, assignments or renderer fallback rules were changed. Remaining
 work is to inspect external dictionaries and reference-game appearance, then

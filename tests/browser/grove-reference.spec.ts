@@ -16,7 +16,7 @@ test('native Grove reference lighting and grounded walking',async({page})=>{
  await page.getByLabel('Limit scene area',{exact:true}).check();
  await page.getByRole('button',{name:'Assemble archive scene'}).click();
  await expect(page.getByRole('status')).toHaveText('Archive scene assembled locally.',{timeout:45000});
- writeFileSync('/tmp/web-gta-grove-browser-summary.txt',await page.locator('#summary').innerText()+'\n'+await page.locator('#warnings').innerText());
+ writeFileSync('/tmp/gtair-grove-browser-summary.txt',await page.locator('#summary').innerText()+'\n'+await page.locator('#warnings').innerText());
  await expect(page.locator('#summary')).toHaveText('171 model types · 469 placements · 0 omitted placements');
  await expect(page.getByRole('button',{name:'Walk scene',exact:true})).toBeEnabled();
  await page.getByLabel('Show collision overlay').uncheck();
@@ -49,7 +49,7 @@ test('native Grove reference lighting and grounded walking',async({page})=>{
  await expect.poll(()=>game.evaluate(()=>(window as any).__game.state().nativeShadow?.visible)).toBe(true);
  await expect.poll(()=>game.evaluate(()=>(window as any).__game.state().nativeShadow?.intensity)).toBe(100);
  const receivers=await game.evaluate(()=>(window as any).__game.shadowReceiverProbe());
- writeFileSync('/tmp/web-gta-grove-shadow-receivers.json',JSON.stringify(receivers));
+ writeFileSync('/tmp/gtair-grove-shadow-receivers.json',JSON.stringify(receivers));
  expect(receivers.candidates).toBeGreaterThan(0);expect(receivers.candidates).toBeLessThan(469);
  expect(receivers.vertices).toBeGreaterThan(0);
  expect(receivers.ground.model).toBe('lae2_roads89');
@@ -58,12 +58,12 @@ test('native Grove reference lighting and grounded walking',async({page})=>{
  expect(before.lighting.native.shadowStrength).toBe(138);
  expect(before.nativeShadow.error).toBeNull();expect(before.nativeShadow.vertices).toBeGreaterThan(0);expect(before.nativeShadow.strength).toBeGreaterThan(0);
  const pixels=await game.evaluate(()=>(window as any).__game.shadowPixelProbe());
- writeFileSync('/tmp/web-gta-grove-shadow-pixels.json',JSON.stringify(pixels));
+ writeFileSync('/tmp/gtair-grove-shadow-pixels.json',JSON.stringify(pixels));
  expect(pixels.changed).toBeGreaterThan(100);expect(pixels.maxDarkening).toBeGreaterThan(2);expect(pixels.brightened).toBe(0);
  expect(before.player.position.x).toBeCloseTo(2495,1);expect(before.player.position.z).toBeCloseTo(1687,1);
  await game.keyboard.down('KeyW');await game.waitForTimeout(1200);await game.keyboard.up('KeyW');
  const after=await game.evaluate(()=>(window as any).__game.state());
- writeFileSync('/tmp/web-gta-grove-game-state.json',JSON.stringify({before,after}));
+ writeFileSync('/tmp/gtair-grove-game-state.json',JSON.stringify({before,after}));
  expect(Math.hypot(after.player.position.x-before.player.position.x,after.player.position.z-before.player.position.z)).toBeGreaterThan(0.5);
  expect(after.nativeShadow.visible).toBe(true);expect(after.nativeShadow.error).toBeNull();
  await game.screenshot({path:'artifacts/native-grove-character.png'});
@@ -97,7 +97,7 @@ test('native Grove reference lighting and grounded walking',async({page})=>{
   await expect.poll(()=>game.evaluate(()=>(window as any).__game.state().player.crouched)).toBe(false);
   await expect.poll(()=>game.evaluate(()=>(window as any).__game.state().nativeShadow?.visible)).toBe(true);
  }
- catch(error){writeFileSync('/tmp/web-gta-grove-stand-failure.json',JSON.stringify({beforeStand,after:await game.evaluate(()=>(window as any).__game.state())}));throw error;}
+ catch(error){writeFileSync('/tmp/gtair-grove-stand-failure.json',JSON.stringify({beforeStand,after:await game.evaluate(()=>(window as any).__game.state())}));throw error;}
  await workshop.bringToFront();await workshop.getByRole('button',{name:'Use character in linked game',exact:true}).click();
  await expect.poll(()=>game.evaluate(()=>(window as any).__game.state().nativeShadow?.intensity)).toBe(0);
  await expect.poll(()=>game.evaluate(()=>(window as any).__game.state().nativeShadow?.visible)).toBe(false);

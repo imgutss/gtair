@@ -19,7 +19,7 @@ The pinned [RenderWare filter enum](https://github.com/gta-reversed/gta-reversed
 
 The browser GPU probe samples a red/blue base image and a green mip at explicit LOD 0.25. Mode 4 yields approximately `[128,0,128,255]`; mode 5 yields `[0,64,191,255]`. It also checks magnification and textures without lower mip levels. These independent pixel expectations distinguish the two modes rather than merely checking Three.js enum values.
 
-Validation: 486 unit tests/97 files, build, `tests/browser/sampler.spec.ts`. Logs `/tmp/web-gta-sampler-{unit,build,browser}.log`.
+Validation: 486 unit tests/97 files, build, `tests/browser/sampler.spec.ts`. Logs `/tmp/gtair-sampler-{unit,build,browser}.log`.
 
 ## Foliage evidence and remaining uncertainty
 
@@ -29,7 +29,7 @@ Current [librw Texture::streamRead](https://github.com/aap/librw/blob/master/src
 
 Noclip's [GTA renderer](https://github.com/magcius/noclip.website/blob/master/src/GrandTheftAuto3/render.ts) uses bilinear texture sampling and may generate missing mip levels. Its smoother appearance therefore cannot by itself prove that the source TXD filters should be overridden for original-game fidelity. A reference-platform comparison is still needed before changing point-filtered foliage, alpha thresholds, mip generation or anisotropy globally.
 
-Local evidence: `/tmp/web-gta-world-alpha.json` lists sampled model/texture filter and alpha metadata; `/tmp/web-gta-world-alpha.local.test.ts` is the temporary scene audit, removed from the ordinary suite. Source excerpts are retained at `/tmp/web-gta-librw-gl3device.cpp` and `/tmp/web-gta-noclip-render.ts`. No downloaded native data is bundled.
+Local evidence: `/tmp/gtair-world-alpha.json` lists sampled model/texture filter and alpha metadata; `/tmp/gtair-world-alpha.local.test.ts` is the temporary scene audit, removed from the ordinary suite. Source excerpts are retained at `/tmp/gtair-librw-gl3device.cpp` and `/tmp/gtair-noclip-render.ts`. No downloaded native data is bundled.
 
 ## Ordinary exterior alpha follow-up
 

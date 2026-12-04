@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {build} from 'rolldown';
 const [input,...extra]=process.argv.slice(2);if(!input||extra.length)throw new Error('Usage: node scripts/content/audit-district-index.mjs /absolute/content-depot');
-const depot=resolve(input),temp=await mkdtemp(join(tmpdir(),'web-gta-district-index-'));
+const depot=resolve(input),temp=await mkdtemp(join(tmpdir(),'gtair-district-index-'));
 try{
  const modules=['districtIndex','img','ipl','ide','relatedIpls','sceneCollisionSources','sceneRegion','worldRegions'];
  await writeFile(join(temp,'entry.ts'),modules.map(name=>`export * from ${JSON.stringify(resolve('src/assets',name+'.ts'))};`).join('\n'));

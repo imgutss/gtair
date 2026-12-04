@@ -8,7 +8,7 @@ Research date: 2026-09-13. This describes the pinned reversed PC source, the ini
 - [Clouds.h](https://github.com/gta-reversed/gta-reversed/blob/0076f9017b4aeef7433957ac2bd8b6988e9df166/source/game_sa/Clouds.h): named sky dimensions.
 - [TimeCycle.cpp](https://github.com/gta-reversed/gta-reversed/blob/0076f9017b4aeef7433957ac2bd8b6988e9df166/source/game_sa/TimeCycle.cpp): below-horizon day values and underwater mixing in `CalcColoursForPoint` (0x5603D0).
 
-The remote Clouds.cpp was fetched again and matches the local research copy byte-for-byte: SHA-256 `c0505e68004f9006d07ced56e9a9086e5c42d1abed0ee69705d3b732b61d86f6`. Inspection file: `/tmp/web-gta-sky-clouds-pinned.cpp`.
+The remote Clouds.cpp was fetched again and matches the local research copy byte-for-byte: SHA-256 `c0505e68004f9006d07ced56e9a9086e5c42d1abed0ee69705d3b732b61d86f6`. Inspection file: `/tmp/gtair-sky-clouds-pinned.cpp`.
 
 ## Geometry contract
 
@@ -63,4 +63,4 @@ The authored sphere has since been removed: without raw sky colors `NativeSky` h
 
 Verification: 561 tests/115 files with native references and build pass. GPU checks sample upper/horizon/lower bands, both caps, center/off-center rays, camera yaw/translation, short far clip, green foreground occlusion and procedural sun contribution. A second GPU integration check verifies native activation, exact authored-background restoration and disposal. The real local-lighting picker test, native Grove walking/context/crouch lifecycle, and existing visible-sun check pass. Inspected `artifacts/native-grove-character.png`: the source sky is present behind imported geometry and the animated native character. Production smoke passes with no errors, no development hooks and no off-origin runtime requests.
 
-Logs: `/tmp/web-gta-sky-{unit,build,browser,lighting-browser,production}.log`; direct GPU initial run `/tmp/web-gta-sky-browser-focused.log`. The full 72-test browser baseline predates this change; this change ran five distinct targeted browser checks. Matched retail screenshots and calibrated display conversion remain outstanding; fog/underwater weather, clouds and the moon have since been connected (see above and [CLOUDS.md](CLOUDS.md)).
+Logs: `/tmp/gtair-sky-{unit,build,browser,lighting-browser,production}.log`; direct GPU initial run `/tmp/gtair-sky-browser-focused.log`. The full 72-test browser baseline predates this change; this change ran five distinct targeted browser checks. Matched retail screenshots and calibrated display conversion remain outstanding; fog/underwater weather, clouds and the moon have since been connected (see above and [CLOUDS.md](CLOUDS.md)).

@@ -42,7 +42,7 @@ test('entry sequences complete step by step',{timeout:30000},()=>{
 });
 
 test('every resolved clip exists in its packaged IFP',{timeout:60000},async()=>{
-  const temporary=await mkdtemp(join(tmpdir(),'web-gta-plane-entry-'));
+  const temporary=await mkdtemp(join(tmpdir(),'gtair-plane-entry-'));
   try{
     await build({input:resolve('src/assets/ifp.ts'),platform:'node',output:{file:join(temporary,'ifp.mjs'),format:'esm'}});
     const {readIfp}=await import(pathToFileURL(join(temporary,'ifp.mjs')).href);

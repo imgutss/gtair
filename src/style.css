@@ -336,8 +336,8 @@ kbd{font:inherit}
 @media(orientation:portrait){.touch{--hud-h:70vw}}
 
 /* ---------------------------------------------------------------------------
- * Persian subtitles & Persian typography — the same rules web-gta-persian
- * ships, gated on html[lang=fa] (initPersian() sets that on <html>).
+ * Persian subtitles & Persian typography — gated on html[lang=fa]
+ * (initPersian() sets that on <html>).
  *
  * 1. Cursive Persian/Arabic shaping (HarfBuzz) needs letter-spacing:0 and no
  *    -webkit-text-stroke: sub-pixel letter-spacing splits joined letters with

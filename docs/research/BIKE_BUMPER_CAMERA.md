@@ -83,7 +83,7 @@ native/PC-source float32 outputs. Evidence:
 - `artifacts/bike-bumper-live-verification.json`
 - `artifacts/boat-bumper-native-live-verification.json`
 
-TypeScript and the `/web-gta/` production build pass. The production browser
+TypeScript and the `/gtair/` production build pass. The production browser
 smoke passes saved-game launch, walking, map waypoint, car entry/exit, pause,
 aimed pistol, takeoff and gear control, with no page errors or failed requests.
 Logs: `artifacts/bike-bumper-camera-types.log`,

@@ -56,7 +56,7 @@ export interface FaDictionary {
   controlsParagraphs: Record<string, string>;
   onboardingHtml: string;
   dub: FaDubEntry[];
-  /** GTAIR v2.7: web-gta-persian's full GXT dictionary, flattened to hash -> Persian
+  /** GTAIR v2.7: the full merged GXT dictionary, flattened to hash -> Persian
    * (its tables never disagree on a hash, so no information is lost by flattening).
    * Keyed by the GXT key hash as a decimal string. */
   gxtFa?: Record<string, string>;
@@ -119,7 +119,7 @@ export function setPersianEnabled(on: boolean): void {
 /** Persian for a GXT key (or, failing that, for its resolved English text).
  * Precedence is deliberate (GTAIR v2.7): the by-key `subtitles` entry wins, because
  * the intro lines there are translated to match the real Persian dub audio, while
- * the merged web-gta-persian dictionary (gxtFa, keyed by GXT hash) translates the
+ * the merged dictionary (gxtFa, keyed by GXT hash) translates the
  * same keys differently from the English. Only keys with no by-key entry fall
  * through to the hash dictionary, then to the by-English-text lookup. */
 export function persianTextFor(key: string, english: string): string | undefined {
@@ -441,8 +441,8 @@ function addLanguageToggle(): void {
 /** Start the Persian layer: dictionary + dub manifest, static labels, toggle. */
 export async function initPersian(): Promise<void> {
   // The Persian subtitle + typography rules in src/style.css are gated on
-  // html[lang=fa] (same gate web-gta-persian uses), so the document has to say
-  // it is Persian before the first subtitle is laid out.
+  // html[lang=fa], so the document has to say it is Persian before the first
+  // subtitle is laid out.
   try {
     document.documentElement.lang = isPersianEnabled() ? 'fa' : 'en';
   } catch {

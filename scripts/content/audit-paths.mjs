@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {build} from 'rolldown';
 const [input,...extra]=process.argv.slice(2);if(!input||extra.length)throw new Error('Usage: node scripts/content/audit-paths.mjs /absolute/content-depot');
-const depot=resolve(input),temp=await mkdtemp(join(tmpdir(),'web-gta-path-audit-'));
+const depot=resolve(input),temp=await mkdtemp(join(tmpdir(),'gtair-path-audit-'));
 try{
  await writeFile(join(temp,'entry.ts'),['pathNodes','pathDirection','pathLaneOffset','pathRoute','img','worldRegions'].map(name=>`export * from ${JSON.stringify(resolve('src/assets',name+'.ts'))};`).join('\n'));
  await build({input:join(temp,'entry.ts'),platform:'node',output:{file:join(temp,'readers.mjs'),format:'esm'}});

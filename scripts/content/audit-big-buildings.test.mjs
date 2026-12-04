@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 
 const source=process.env.GTA_CONTENT_DIR;
 test('native big-building audit identifies the Verdant gap without editing its source',{skip:!source,timeout:60000},async()=>{
- const temp=await mkdtemp(join(tmpdir(),'web-gta-big-building-test-'));
+ const temp=await mkdtemp(join(tmpdir(),'gtair-big-building-test-'));
  try{
   const run=async multiplier=>{
    const output=join(temp,`${multiplier}.json`);

@@ -8,7 +8,7 @@ import {spawnSync} from 'node:child_process';
 
 const source=process.env.GTA_CONTENT_DIR;
 test('world audit uses browser planning and reports dictionary conflicts as failures',{skip:!source,timeout:90000},async()=>{
- const root=await mkdtemp(join(tmpdir(),'web-gta-world-audit-test-'));
+ const root=await mkdtemp(join(tmpdir(),'gtair-world-audit-test-'));
  try{
   const report=JSON.parse(await readFile(join(source,'world-content.json'),'utf8'));
   // Copy metadata only. Keep the large native archive read-only through a link.

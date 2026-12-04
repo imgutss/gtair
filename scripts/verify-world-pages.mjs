@@ -1,7 +1,7 @@
 import {chromium,expect} from '@playwright/test';
 import {preview} from 'vite';
-const remote=process.argv[2],server=remote?undefined:await preview({base:'/web-gta/',preview:{host:'127.0.0.1',port:5190,strictPort:true}});
-const url=remote??'http://127.0.0.1:5190/web-gta/';
+const remote=process.argv[2],server=remote?undefined:await preview({base:'/gtair/',preview:{host:'127.0.0.1',port:5190,strictPort:true}});
+const url=remote??'http://127.0.0.1:5190/gtair/';
 const executablePath=process.env.PW_CHROMIUM_EXECUTABLE;
 const browser=await chromium.launch(executablePath?{executablePath}:{channel:'chrome'});
 try{

@@ -72,12 +72,12 @@ describe('GTAIR Persian layer', () => {
       expect(hasPersian(text), key).toBe(true);
     }
   });
-  test('v2.7: the merged web-gta-persian dictionary covers far beyond the intro', () => {
-    // gxtFa is web-gta-persian's full GXT dictionary (MAIN + mission tables),
+  test('v2.7: the merged GXT dictionary covers far beyond the intro', () => {
+    // gxtFa is the full merged GXT dictionary (MAIN + mission tables),
     // flattened to hash -> Persian; zones are its zone-name table.
     expect(Object.keys(fa.gxtFa ?? {}).length).toBeGreaterThanOrEqual(800);
     expect(Object.keys(fa.zones ?? {}).length).toBeGreaterThanOrEqual(150);
-    // subtitlesByText gained web-gta-persian's by-English entries (was 92).
+    // subtitlesByText gained the merged dictionary's by-English entries (was 92).
     expect(Object.keys(fa.subtitlesByText).length).toBeGreaterThanOrEqual(120);
     for (const [hash, text] of Object.entries(fa.gxtFa ?? {})) {
       expect(Number(hash), hash).toBeGreaterThan(0);
@@ -91,9 +91,9 @@ describe('GTAIR Persian layer', () => {
   });
   test('v2.7: the by-key intro translation wins over the gxtFa hash entry (dub match)', () => {
     // INT1_AA exists in BOTH: fa.json's version is translated to match the real
-    // Persian dub audio ("جنس خالصه"), web-gta-persian's hash entry is a different
-    // translation from the English ("اصه"). The by-key entry must win so the
-    // subtitle stays in sync with what CJ actually says.
+    // Persian dub audio ("جنس خالصه"), the merged dictionary's hash entry is a
+    // different translation from the English ("اصه"). The by-key entry must win so
+    // the subtitle stays in sync with what CJ actually says.
     const text = persianTextFor('INT1_AA', "You know me. It's not cut. Keep the value in it. Keep it real.");
     expect(text).toContain('جنس خالصه');
     expect(text).not.toContain('اصه');

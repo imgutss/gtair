@@ -14,7 +14,7 @@ for(const name of names){
  const bytes=new Uint8Array(await response.arrayBuffer());await writeFile(join(dir,name),bytes);sources.push({name,url,status:response.status,bytes:bytes.length,sha256:hash(bytes)});
 }
 await writeFile(join(dir,'sources.json'),JSON.stringify(sources,null,2));
-const temp=await mkdtemp(join(tmpdir(),'web-gta-player-'));
+const temp=await mkdtemp(join(tmpdir(),'gtair-player-'));
 try{
  await writeFile(join(temp,'entry.ts'),['dff','txd','binary','remapPlayerSkin'].map(n=>`export * from ${JSON.stringify(resolve('src/assets',n+'.ts'))};`).join('\n'));
  await build({input:join(temp,'entry.ts'),platform:'node',output:{file:join(temp,'readers.mjs'),format:'esm'}});

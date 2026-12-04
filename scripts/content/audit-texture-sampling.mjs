@@ -10,7 +10,7 @@ import {build} from 'rolldown';
 const [archiveArg,outputArg,...flags]=process.argv.slice(2);
 if(!archiveArg||!outputArg||flags.some(flag=>flag!=='--alpha-pixels'))throw new Error('Usage: audit-texture-sampling.mjs /absolute/gta3.img /absolute/report.json [--alpha-pixels]');
 const inspectAlpha=flags.includes('--alpha-pixels');
-const temporary=await mkdtemp(join(tmpdir(),'web-gta-sampling-'));
+const temporary=await mkdtemp(join(tmpdir(),'gtair-sampling-'));
 try{
  await writeFile(join(temporary,'entry.ts'),`export {readImgIndex,readImgEntry} from ${JSON.stringify(resolve('src/assets/img.ts'))};export {readTxd,decodeTexture} from ${JSON.stringify(resolve('src/assets/txd.ts'))};`);
  await build({input:join(temporary,'entry.ts'),platform:'node',output:{file:join(temporary,'readers.mjs'),format:'esm'}});

@@ -34,7 +34,7 @@ Pinned revision: `05411aae78410600a74213140b22afb4df5a6e60`.
 - Useful for terrain overview, broad height checks and fallback diagnostics. It contains no textures, buildings or complete collision topology. Zero does not distinguish all missing/water cases.
 - No repository license was detected by GitHub metadata; record provenance separately from code reuse permission.
 
-Inspection copy: `/tmp/web-gta-SAmin.hmap`; not bundled into the game.
+Inspection copy: `/tmp/gtair-SAmin.hmap`; not bundled into the game.
 
 ### MTA:SA Map Images: verified public overhead image files
 
@@ -88,7 +88,7 @@ The public viewer's deployed JavaScript identifies `https://z.noclip.website` as
 - Source: `https://z.noclip.website/GrandTheftAutoSanAndreas/models/gta3.imgz`
 - Compressed bytes: 532,753,381; SHA-256 `2012a4f52826827ef2e5c097ed8721f4ff6e6510a62a7aeeac41daae6e4578fa`.
 - zlib-inflated bytes: 937,680,896; 16,297 entries: 12,955 DFF, 2,750 TXD, 216 COL, plus other entries.
-- Local archive: `/tmp/web-gta-noclip-world/gta3.img`; compressed copy: `/tmp/web-gta-noclip-gta3.imgz`.
+- Local archive: `/tmp/gtair-noclip-world/gta3.img`; compressed copy: `/tmp/gtair-noclip-gta3.imgz`.
 - Public `data/maps/LA/LAe.ide`, `LAe.ipl`, `LAe2.ide`, `LAe2.ipl` were fetched from the same host. Our readers accepted 293/477 definitions and 303/377 static instances respectively.
 - Thirteen LAe/LAe2 binary streams parsed. Within 180 units in XY of `(2495,-1687)`, those streams contain 403 placements. The two district IDEs alone omit definitions for shared vegetation/street props; those require the other IDE sources listed by Noclip's scene manifest.
 - Ten LAe/LAe2 collision collections parsed. Nearby defined DFF models parsed except `lae2_landhub04`, whose embedded light exposed a clump-header bug now fixed.
@@ -96,11 +96,11 @@ The public viewer's deployed JavaScript identifies `https://z.noclip.website` as
 
 This supersedes the earlier uncertainty about a concrete native asset source: the hosted archive includes usable geometry, textures, placements and collision. It is not verified as a byte-identical retail installation or as a complete game-data bundle. No assets were added to the repository or normal game build; public availability is recorded separately from redistribution rights. The dark standalone previews establish native geometry/texture compatibility, not calibrated original lighting or pixel parity. Next: obtain the referenced shared IDE metadata, assemble a bounded Grove district, and validate source collision/lighting in gameplay.
 
-Inspection scripts and output remain outside the repository: `/tmp/web-gta-world-audit.local.test.ts`, `/tmp/web-gta-world-audit.local.spec.ts`, `/tmp/web-gta-world-audit-data.log`, `/tmp/web-gta-real-model-browser.log`. The scripts used temporary test-directory placement to run against project modules and were removed from the ordinary test suite afterward.
+Inspection scripts and output remain outside the repository: `/tmp/gtair-world-audit.local.test.ts`, `/tmp/gtair-world-audit.local.spec.ts`, `/tmp/gtair-world-audit-data.log`, `/tmp/gtair-real-model-browser.log`. The scripts used temporary test-directory placement to run against project modules and were removed from the ordinary test suite afterward.
 
 ## Verified public particle dictionary
 
-Fetched [models/particle.txd](https://z.noclip.website/GrandTheftAutoSanAndreas/models/particle.txd), following the viewer loader's dedicated particle path. The 650,536-byte file parses as 34 textures; SHA-256 `307f1e9c6d8f842c01bcc8d0fb406d1012072aa65d7e9a7d1144edc09cad44fd`. It supplies usable `coronastar`, `coronamoon`, `cloud1`, `cloudmasked`, `cloudhigh` and `lunar` rasters. Decoded and visually inspected the star and low-cloud images. [Cloud research](CLOUDS.md) records formats, dimensions and the integration contract. Inspection copy: `/tmp/web-gta-particle-reference.txd`; no native file or extracted image was bundled. This is verified public viewer content, not proof of an unmodified retail particle pack or complete effects system.
+Fetched [models/particle.txd](https://z.noclip.website/GrandTheftAutoSanAndreas/models/particle.txd), following the viewer loader's dedicated particle path. The 650,536-byte file parses as 34 textures; SHA-256 `307f1e9c6d8f842c01bcc8d0fb406d1012072aa65d7e9a7d1144edc09cad44fd`. It supplies usable `coronastar`, `coronamoon`, `cloud1`, `cloudmasked`, `cloudhigh` and `lunar` rasters. Decoded and visually inspected the star and low-cloud images. [Cloud research](CLOUDS.md) records formats, dimensions and the integration contract. Inspection copy: `/tmp/gtair-particle-reference.txd`; no native file or extracted image was bundled. This is verified public viewer content, not proof of an unmodified retail particle pack or complete effects system.
 
 ## Content expansion beyond Grove Street
 

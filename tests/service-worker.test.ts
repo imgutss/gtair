@@ -2,7 +2,7 @@ import {expect,test} from 'vitest';
 import {serviceWorkerSource,shellVersion} from '../scripts/serviceWorker.mjs';
 import {registerShell} from '../src/core/serviceWorker';
 
-const SCOPE='https://example.test/web-gta/';
+const SCOPE='https://example.test/gtair/';
 /** sw.js run over a fake worker global: Cache Storage as maps in creation order, the network as `network`. */
 function worker(urls:string[],network:(url:string,request?:{headers?:Headers;cache?:string})=>Response|undefined,existing:Record<string,Record<string,Response>>={}){
  const stores=new Map(Object.entries(existing).map(([name,entries])=>[name,new Map(Object.entries(entries))]));
@@ -52,7 +52,7 @@ test('the shell installs from the network and then answers without it, the page 
  expect(await ((await sw.request(SCOPE+'index.html','navigate')) as Response).text()).toBe('page 1');
  // The viewer pages, other sites and posts are the browser's own.
  expect(await sw.request(SCOPE+'models.html','navigate')).toBeUndefined();
- expect(await sw.request('https://elsewhere.test/web-gta/assets/game-a.js')).toBeUndefined();
+ expect(await sw.request('https://elsewhere.test/gtair/assets/game-a.js')).toBeUndefined();
  expect(await sw.request(SCOPE+'assets/game-a.js','cors','POST')).toBeUndefined();
 });
 
@@ -73,9 +73,9 @@ test('the shell registers once the page has loaded, in a production build and no
  const registered:string[]=[],loads:(()=>void)[]=[];
  const nav={serviceWorker:{register:async(url:string,{scope}:{scope:string})=>{registered.push(`${url} ${scope}`);}}};
  const win=(readyState:string)=>({document:{readyState},addEventListener:(_type:'load',listener:()=>void)=>{loads.push(listener);}});
- expect(registerShell(nav,win('loading'),true,'/web-gta/')).toBe(true);expect(registered).toEqual([]);
- loads[0]();expect(registered).toEqual(['/web-gta/sw.js /web-gta/']);
- expect(registerShell(nav,win('complete'),true,'/')).toBe(true);expect(registered).toEqual(['/web-gta/sw.js /web-gta/','/sw.js /']);
+ expect(registerShell(nav,win('loading'),true,'/gtair/')).toBe(true);expect(registered).toEqual([]);
+ loads[0]();expect(registered).toEqual(['/gtair/sw.js /gtair/']);
+ expect(registerShell(nav,win('complete'),true,'/')).toBe(true);expect(registered).toEqual(['/gtair/sw.js /gtair/','/sw.js /']);
  // The dev server, a browser spec and a browser without service workers register nothing.
  expect(registerShell(nav,win('complete'),false,'/')).toBe(false);
  expect(registerShell({...nav,webdriver:true},win('complete'),true,'/')).toBe(false);

@@ -47,5 +47,5 @@ test.skipIf(!process.env.GTA_PUBLISH_PACK)('build the included GitHub Pages nati
  const pack=await encode({parts:loaded.scene,timecycleBoxes:loaded.timecycleBoxes,proceduralAssets,environment:request.environment,datasetIdentity:region.datasetIdentity,preferredSpawn:region.spawn});
  const expanded=encodeScenePack(pack,buffers);expect(expanded.length).toBeLessThan(256*1024*1024);const data=gzipSync(expanded,{level:9});expect(data.length).toBeLessThan(50*1024*1024);
  await mkdir('public/play',{recursive:true});await writeFile(`public/play/${region.file}`,data);
- await writeFile(`/tmp/web-gta-pages-${region.id}-pack.json`,JSON.stringify({region:region.id,bytes:data.length,expandedBytes:expanded.length,parts:loaded.scene.length,instances:loaded.scene.reduce((n,p)=>n+p.placements.length,0),proceduralModels:proceduralAssets.length,environment:Object.keys(request.environment)},null,2));
+ await writeFile(`/tmp/gtair-pages-${region.id}-pack.json`,JSON.stringify({region:region.id,bytes:data.length,expandedBytes:expanded.length,parts:loaded.scene.length,instances:loaded.scene.reduce((n,p)=>n+p.placements.length,0),proceduralModels:proceduralAssets.length,environment:Object.keys(request.environment)},null,2));
 },120000);

@@ -31,8 +31,7 @@ const rgba=(c:readonly number[])=>`rgba(${c[0]},${c[1]},${c[2]},${(c[3]/255).toF
  * stuck in the fallback. Checked with Persian text so the Arabic subset —
  * not just the Latin one — is what counts. */
 const vazirmatnReady=()=>{try{return document.fonts?.check('700 20px Vazirmatn','چطوری')&&document.fonts?.check('800 20px Vazirmatn','چطوری')?1:0;}catch{return 0;}};
-/* GTAIR v2.7 — Persian script-text renderer, ported from web-gta-persian's
- * drawPersianScriptText (src/i18n/persian.ts). It preserves cursive Persian
+/* GTAIR v2.7 — Persian script-text renderer (drawPersianScriptText). It preserves cursive Persian
  * shaping, the GTA HUD colour tags (~b~ ~y~ ~r~ ~g~ ~s~), and the game's own
  * textEdge/dropShadow, with crisp Vazirmatn sizing that matches the vertical
  * cell instead of squishing the glyphs horizontally. The old renderer only
@@ -102,7 +101,7 @@ const rgbOpaque=(c:readonly number[])=>`rgb(${c[0]},${c[1]},${c[2]})`;
  * vertical seam — very visible while an intro card fades (alpha < 255). Instead
  * the run is composited on a scratch canvas as an opaque multi-angle halo
  * silhouette plus an opaque foreground, then blitted once with globalAlpha set
- * to the run's alpha. Same technique as web-gta-persian's drawStyledRun. */
+ * to the run's alpha. Same technique as drawStyledRun. */
 let scratchCanvas:HTMLCanvasElement|undefined;
 let scratchCtx:CanvasRenderingContext2D|null|undefined;
 const HALO_ANGLES:readonly [number,number][]=Array.from({length:12},(_,i)=>{const a=(i*Math.PI*2)/12;return [Math.cos(a),Math.sin(a)] as [number,number];});
@@ -222,7 +221,7 @@ class Pass{
    });
  }
  /** GTAIR v2.7: the native bitmap font has no Persian glyphs, so Persian lines are drawn with the browser canvas +
-  * Vazirmatn, which shapes Arabic script and lays it out right-to-left. Ported from web-gta-persian's
+  * Vazirmatn, which shapes Arabic script and lays it out right-to-left.
   * drawPersianScriptText: crisp Vazirmatn sizing matching the vertical cell (baseHeight*0.86, clamped 12-46),
   * weight 800 for the gothic/subtitle styles, the game's own textEdge for the outline, full HUD colour-token
   * support with multi-colour RTL runs, and word wrapping that keeps Persian words joined. */

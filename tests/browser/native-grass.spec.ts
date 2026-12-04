@@ -8,7 +8,7 @@ test('native grass preserves alpha and repeated UV sampling with stable placemen
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  await page.goto('/tests/fixtures/native-grass.html');await page.waitForFunction(()=>!!(window as any).grassProbe);
  const alpha=await page.evaluate(input=>(window as any).grassAlphaProbe(input),input);
- await writeFile('/tmp/web-gta-grass-alpha-audit.json',JSON.stringify(alpha,null,2));expect(alpha).toHaveLength(36);
+ await writeFile('/tmp/gtair-grass-alpha-audit.json',JSON.stringify(alpha,null,2));expect(alpha).toHaveLength(36);
  expect(alpha.filter((row:any)=>row.layout==='native-wrap-range')).toHaveLength(18);
  for(const row of alpha){expect(row.zero).toBeGreaterThan(0);expect(row.partial).toBeGreaterThan(0);expect(row.opaque).toBeGreaterThan(0);expect(row.transparentChanges,row.name).toBe(0);expect(row.maxError,row.name).toBeLessThanOrEqual(2);}
  expect(alpha.find((row:any)=>row.name==='txgrass0_0').zero).toBe(2753);

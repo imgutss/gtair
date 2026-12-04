@@ -9,7 +9,7 @@ import {pathToFileURL} from 'node:url';
 import type {NativeAnimation} from '../src/assets/ifp';
 
 async function ifp(){
- const temporary=await mkdtemp(join(tmpdir(),'web-gta-swim-motion-'));
+ const temporary=await mkdtemp(join(tmpdir(),'gtair-swim-motion-'));
  await build({input:resolve('src/assets/ifp.ts'),platform:'node',output:{file:join(temporary,'ifp.mjs'),format:'esm'}});
  try{return await import(pathToFileURL(join(temporary,'ifp.mjs')).href);}
  finally{await rm(temporary,{recursive:true,force:true});}

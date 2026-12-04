@@ -50,7 +50,7 @@ pixel-match claim. Foliage/fence aliasing, lighting/shadow calibration, original
 walk/run/sprint selection and animation-speed/foot-contact parity remain work.
 
 Both gameplay cases and the build pass. Logs:
-`/tmp/web-gta-normal-cj-browser.log`, `/tmp/web-gta-normal-cj-build.log`.
+`/tmp/gtair-normal-cj-browser.log`, `/tmp/gtair-normal-cj-build.log`.
 This section supersedes historical statements below that normal `ped.ifp`
 remained unavailable. Native bytes remain outside the repository and build.
 
@@ -83,7 +83,7 @@ and production smoke pass. The real Normal CJ case exercises Alt-walk,
 Shift-sprint, release-to-run and idle in native Grove Street. Unit checks cover
 non-draining run output, distinct sprint displacement, exhaustion/recovery and
 rejecting sprint without run. Inspected `artifacts/native-cj-normal-sprinting.png`.
-Logs: `/tmp/web-gta-sprint-{all-unit,browser,production}.log`.
+Logs: `/tmp/gtair-sprint-{all-unit,browser,production}.log`.
 
 ## Native crouch integration and sprint transition correction
 
@@ -115,8 +115,8 @@ and the build pass. The Normal case exercises crouched idle, crouched movement,
 continued native visibility and standing again in the imported Grove Street
 session. Inspected `artifacts/native-cj-normal-crouch-idle.png` and
 `artifacts/native-cj-normal-crouch-walk.png`. Logs:
-`/tmp/web-gta-native-crouch-{all-unit,browser,build}.log` and the intentional
-pre-fix regression failure `/tmp/web-gta-sprint-transition-before.log`.
+`/tmp/gtair-native-crouch-{all-unit,browser,build}.log` and the intentional
+pre-fix regression failure `/tmp/gtair-sprint-transition-before.log`.
 
 ## Native stationary jump sequence
 
@@ -149,7 +149,7 @@ the preset but not exercised by this stationary browser sequence.
 Validation: 44 targeted native-character/preset unit tests, both native-player
 browser tests and build pass. Captures:
 `artifacts/native-cj-normal-jump.png`, `artifacts/native-cj-normal-after-jump.png`.
-Logs: `/tmp/web-gta-native-jump-{unit,browser,build}.log`.
+Logs: `/tmp/gtair-native-jump-{unit,browser,build}.log`.
 The animation audit also now includes `FALL_land` in its selected metadata.
 
 Remaining jump fidelity work includes dynamic landing selection, original
@@ -188,7 +188,7 @@ stationary jump and then a running jump, observes `landing` and `landingMoving`
 respectively, and returns to idle. Unit checks cover the blend ramp, modifier
 cap, input release, time subdivision, both role selections, latching and missing
 base rejection. Inspected `artifacts/native-cj-normal-moving-land.png`. Logs:
-`/tmp/web-gta-moving-land-{all-unit,browser,production}.log`.
+`/tmp/gtair-moving-land-{all-unit,browser,production}.log`.
 
 ## Native landing forward displacement
 
@@ -217,7 +217,7 @@ without repeating movement and rejects the marker under custom coordinates.
 
 Validation: 641 unit tests in 137 files, four character browser checks, build
 and production smoke pass. Inspected the updated moving-landing capture.
-Logs: `/tmp/web-gta-landing-motion-{all-unit,browser,production}.log`.
+Logs: `/tmp/gtair-landing-motion-{all-unit,browser,production}.log`.
 
 The later sprint-rate integration below adds the baseline 2× rule; native stat
 modifiers remain unimplemented. Native association-weighted velocity,
@@ -263,7 +263,7 @@ and sprint released before contact, plus speed latching, exact integrated
 distance and rate reset. Grove Street now exercises stationary, running and
 sprinting jumps through the actual controls and observes 1× versus 2× landing
 rates while CJ remains visible. Logs:
-`/tmp/web-gta-landing-speed-{all-unit,browser,production}.log`.
+`/tmp/gtair-landing-speed-{all-unit,browser,production}.log`.
 
 ## Landing foot-contact audio timing
 
@@ -292,7 +292,7 @@ COL surface-driven sound selection remain required for audio fidelity.
 Validation: 658 unit tests in 137 files pass, including 1×/2× contact boundaries,
 a step spanning both contacts, no repeats, unsupported-state reset, duplicate
 impact/cadence suppression and return to normal cadence. Both native-player
-browser cases and production smoke also pass. Logs: `/tmp/web-gta-landing-contacts-{unit,production,browser}.log`.
+browser cases and production smoke also pass. Logs: `/tmp/gtair-landing-contacts-{unit,production,browser}.log`.
 
 ## Moving landing exit timing
 
@@ -313,7 +313,7 @@ half pose weight then, and reaches full weight at 0.01 seconds.
 
 Validation: all 654 unit tests in 137 files, both native-player browser cases,
 build and production smoke pass. Logs:
-`/tmp/web-gta-landing-exit-{unit,browser,production}.log`. The browser cases cover
+`/tmp/gtair-landing-exit-{unit,browser,production}.log`. The browser cases cover
 normal CJ stationary, running and sprinting jumps in imported Grove Street.
 These checks do not establish pixel parity with a retail reference capture.
 
@@ -360,7 +360,7 @@ exercise a root at index 1, missing/ambiguous clips and invalid root identities.
 Validation: three preset unit tests, both native player gameplay tests, six
 animation/character browser regression tests and the build pass. Inspected
 `artifacts/native-cj-movement-preset.png`. Logs are
-`/tmp/web-gta-movement-preset-{build,browser,characters}.log`.
+`/tmp/gtair-movement-preset-{build,browser,characters}.log`.
 
 Open **Assemble native CJ** in the model workshop, select the listed DFF/TXD
 files from the depot's `player/` directory, choose Normal, Fat or Ripped and an
@@ -394,14 +394,14 @@ combined Grove Street check described above. Continuous stat interpolation, the 
 remain unfinished; existing native-character limitations still apply.
 
 Validation: 629 unit tests in 135 files, eight animation/player browser checks,
-build and production smoke pass. Logs: `/tmp/web-gta-cj-workshop-all-unit.log`,
-`/tmp/web-gta-cj-workshop-regression.log` and
-`/tmp/web-gta-cj-workshop-production.log`. Native files remain external to the
+build and production smoke pass. Logs: `/tmp/gtair-cj-workshop-all-unit.log`,
+`/tmp/gtair-cj-workshop-regression.log` and
+`/tmp/gtair-cj-workshop-production.log`. Native files remain external to the
 repository and production build.
 
 ## What the archive actually contains
 
-Extracted sector-padded entries from `/tmp/web-gta-noclip-world/gta3.img` and passed them through the existing DFF, TXD and IFP readers. All eight selected files parsed without an exception.
+Extracted sector-padded entries from `/tmp/gtair-noclip-world/gta3.img` and passed them through the existing DFF, TXD and IFP readers. All eight selected files parsed without an exception.
 
 | Entry | Observed contents | Consequence |
 |---|---|---|
@@ -433,7 +433,7 @@ The existing single-clump preview and character test remain useful for complete 
 
 ## Reproduction evidence
 
-Local audit script: `/tmp/web-gta-character-reference.local.test.ts` (temporarily executed under `tests/`, then removed from the ordinary suite). Results: `/tmp/web-gta-character-audit.json`; runner log: `/tmp/web-gta-character-audit.log`. No source assets added to the repository or build.
+Local audit script: `/tmp/gtair-character-reference.local.test.ts` (temporarily executed under `tests/`, then removed from the ordinary suite). Results: `/tmp/gtair-character-audit.json`; runner log: `/tmp/gtair-character-audit.log`. No source assets added to the repository or build.
 
 SHA-256 of extracted, sector-padded files:
 
@@ -450,24 +450,24 @@ muscular.ifp 1f147f36ac8e0939292203f3d5e7d60678bd8c6fb56a75105590b39e71805634
 The opt-in `tests/browser/pedestrian-reference.spec.ts` now loads `fam1.dff`, `fam1.txd` and `fat.ifp` from `GTA_REFERENCE_DIR`, assigns FatIdle/FatWalk, and exercises the character through the actual workshop/game handoff. It verifies 32 bound tracks, visible installed native character, horizontal movement, return to idle and no page errors. Run with:
 
 ```sh
-GTA_REFERENCE_DIR=/tmp/web-gta-noclip-world npx playwright test tests/browser/pedestrian-reference.spec.ts
+GTA_REFERENCE_DIR=/tmp/gtair-noclip-world npx playwright test tests/browser/pedestrian-reference.spec.ts
 ```
 
 Initial screenshot inspection found the lower body buried in the road despite a passing animation/movement test. The simulation records a foot position; native pedestrian models use an entity origin above the feet. Pinned [TempColModels.cpp](https://github.com/gta-reversed/gta-reversed/blob/0076f9017b4aeef7433957ac2bd8b6988e9df166/source/game_sa/Collision/TempColModels.cpp) initializes the standard pedestrian bounds with minimum Z=-1. [FileLoader.cpp](https://github.com/gta-reversed/gta-reversed/blob/0076f9017b4aeef7433957ac2bd8b6988e9df166/source/game_sa/FileLoader.cpp) assigns that collision model in LoadPedObject. [Entity.cpp](https://github.com/gta-reversed/gta-reversed/blob/0076f9017b4aeef7433957ac2bd8b6988e9df166/source/game_sa/Entity/Entity.cpp) returns minus the collision minimum Z from GetDistanceFromCentreOfMassToBaseOfModel, and [PlayerCommands.cpp](https://github.com/gta-reversed/gta-reversed/blob/0076f9017b4aeef7433957ac2bd8b6988e9df166/source/game_sa/Scripts/Commands/PlayerCommands.cpp) adds that distance to the supplied player position.
 
 Character import now offers an explicit origin choice: existing feet-origin rigs or original San Andreas pedestrians. The latter places the native root one unit above interpolated feet. The offset remains fixed while crouching; the animation owns pose changes. It does not infer a native pedestrian from filenames or bone counts, rescale geometry, or move collision. The source choice is copied into the session handoff and resets with the model.
 
-Reviewed `artifacts/native-pedestrian-preview.png` and the corrected `artifacts/native-pedestrian-game.png`. This establishes textured, animated native pedestrian rendering and removes the gross vertical placement error. It does not establish correct normal locomotion selection, facing conventions, foot contact across all clips, original lighting, or CJ assembly. Those still need independent validation. Ordinary tests: 484/97; build passes; both existing character browser tests and this real-data test pass. Logs `/tmp/web-gta-ped-origin-{unit,build,browser}.log`.
+Reviewed `artifacts/native-pedestrian-preview.png` and the corrected `artifacts/native-pedestrian-game.png`. This establishes textured, animated native pedestrian rendering and removes the gross vertical placement error. It does not establish correct normal locomotion selection, facing conventions, foot contact across all clips, original lighting, or CJ assembly. Those still need independent validation. Ordinary tests: 484/97; build passes; both existing character browser tests and this real-data test pass. Logs `/tmp/gtair-ped-origin-{unit,build,browser}.log`.
 
 ## Forward-axis correction
 
-The next audit measured native translated root tracks directly. FatRun advances from native Y=0 to 3.021484375; FatWalk to 1.671875 (with X drift -0.001953125); MuscleRun to 4.326171875; MuscleWalk to 1.8671875. Root bone ID is 0. These are displacement per animation cycle, not speeds. Source audit output: `/tmp/web-gta-ped-direction.jsonl`.
+The next audit measured native translated root tracks directly. FatRun advances from native Y=0 to 3.021484375; FatWalk to 1.671875 (with X drift -0.001953125); MuscleRun to 4.326171875; MuscleWalk to 1.8671875. Root bone ID is 0. These are displacement per animation cycle, not speeds. Source audit output: `/tmp/gtair-ped-direction.jsonl`.
 
-Our model import rotates `(x,y,z)` to `(x,z,-y)`, so native +Y forward becomes runtime -Z. The simulation's heading zero instead denotes +Z. Previously the native character used the simulation heading directly for both its visible root and extracted motion. A directional browser assertion exposed W moving **1.3201088801543743 units opposite** the requested direction; the old test only checked movement magnitude. Failure evidence: `/tmp/web-gta-ped-facing-before.log`.
+Our model import rotates `(x,y,z)` to `(x,z,-y)`, so native +Y forward becomes runtime -Z. The simulation's heading zero instead denotes +Z. Previously the native character used the simulation heading directly for both its visible root and extracted motion. A directional browser assertion exposed W moving **1.3201088801543743 units opposite** the requested direction; the old test only checked movement magnitude. Failure evidence: `/tmp/gtair-ped-facing-before.log`.
 
 The explicit workshop setting is now **Character coordinates** and the session field is `convention`. Its original San Andreas pedestrian preset includes the one-unit origin height plus a 180-degree heading offset applied equally to pose and extracted motion. The custom preset preserves feet origin and runtime +Z forward. Raw preview geometry/animations remain in the native import basis. Neither preset infers a forward axis from a model name or silently changes the source animation.
 
-The strengthened real-data browser test asserts positive movement projected onto camera-relative W input. A synthetic native +Y stride regression checks both displacement and visible forward at all four cardinal headings. Reviewed the updated game capture: look-behind now presents the pedestrian's face rather than its back. Verified 485 tests/97 files, build and three browser character tests; logs `/tmp/web-gta-ped-facing-{unit,build,browser}.log`. Turn-rate fidelity, foot contact, normal animation selection, lighting and CJ assembly remain incomplete.
+The strengthened real-data browser test asserts positive movement projected onto camera-relative W input. A synthetic native +Y stride regression checks both displacement and visible forward at all four cardinal headings. Reviewed the updated game capture: look-behind now presents the pedestrian's face rather than its back. Verified 485 tests/97 files, build and three browser character tests; logs `/tmp/gtair-ped-facing-{unit,build,browser}.log`. Turn-rate fidelity, foot contact, normal animation selection, lighting and CJ assembly remain incomplete.
 
 ## Character installation into an existing scene
 
@@ -481,7 +481,7 @@ The optional Grove reference test now also requires extracted `fam1.dff`, `fam1.
 
 ## Component resource follow-up and explicit clump inspection
 
-The [CustomSeif/GTASA3DSkins repository](https://github.com/CustomSeif/GTASA3DSkins) is available at inspected tree revision `a65ed2325c0bd64c8e91f81f6220c9ede3ebe4eb`. It advertises converted pedestrian models, but its `sql-inserts-skins.sql` row for model `cj`, ID 0, sets the model URL to `No URL`. It is not a verified CJ asset source. Local API tree and SQL: `/tmp/web-gta-skins-tree.json`, `/tmp/web-gta-skins.sql`. Exact inspected tree SHA: `a65ed2325c0bd64c8e91f81f6220c9ede3ebe4eb`.
+The [CustomSeif/GTASA3DSkins repository](https://github.com/CustomSeif/GTASA3DSkins) is available at inspected tree revision `a65ed2325c0bd64c8e91f81f6220c9ede3ebe4eb`. It advertises converted pedestrian models, but its `sql-inserts-skins.sql` row for model `cj`, ID 0, sets the model URL to `No URL`. It is not a verified CJ asset source. Local API tree and SQL: `/tmp/gtair-skins-tree.json`, `/tmp/gtair-skins.sql`. Exact inspected tree SHA: `a65ed2325c0bd64c8e91f81f6220c9ede3ebe4eb`.
 
 A public launcher manifest search lead pointed to `http://launcher.kingofsamp.com/api-beta/anim/ped.ifp`; that endpoint returned HTTP 404. The HTTPS candidate failed hostname certificate verification. No usable animation asset was acquired from this lead, and certificate verification was not disabled. The exact starting outfit descriptor has not yet been independently extracted from startup game data; filename guesses must not be treated as a complete outfit dependency manifest.
 
@@ -493,13 +493,13 @@ Scene loading supplies no clump selection, so it cannot silently render only par
 
 ## Root motion follows the turning body
 
-A native forward-stride regression exposed another mismatch: NativeCharacter rotated movement immediately to the requested input heading, while Simulation gradually rotated the visible actor. During a right turn, displacement could therefore point sideways relative to the model. Failure log: `/tmp/web-gta-native-turn-before.log`.
+A native forward-stride regression exposed another mismatch: NativeCharacter rotated movement immediately to the requested input heading, while Simulation gradually rotated the visible actor. During a right turn, displacement could therefore point sideways relative to the model. Failure log: `/tmp/gtair-native-turn-before.log`.
 
 The native pedestrian preset now keeps extracted motion and transition velocities in actor coordinates. `Controls.animationMotionSpace = 'actor'` makes Simulation rotate the stride using its updated heading, before collision resolution. The rendered native root uses that same heading plus the native forward-axis correction. Omitted or explicit `world` space preserves the existing direct-displacement contract for custom rigs and other callers. Unknown spaces fail before simulation state advances.
 
 Unit coverage checks the first intermediate turning step, all cardinal headings, actor-space wall collision, invalid-space atomicity and existing world-space behavior. The real pedestrian browser test records twelve render-frame samples during a right turn and checks applied strides align with the actor heading (dot product above 0.95, allowing source lateral motion). The standalone and imported Grove character scenarios pass, and the updated pedestrian capture was inspected.
 
-Verified 488 unit tests/97 files, build, four character/Grove browser scenarios and the strengthened real-character turning test. Logs `/tmp/web-gta-native-turn-{unit,build,browser,reference}.log`. This fixes the coordinate/ordering mismatch; the existing exponential turning rate and transition duration are still authored approximations, not a reproduction of all original pedestrian turning behavior.
+Verified 488 unit tests/97 files, build, four character/Grove browser scenarios and the strengthened real-character turning test. Logs `/tmp/gtair-native-turn-{unit,build,browser,reference}.log`. This fixes the coordinate/ordering mismatch; the existing exponential turning rate and transition duration are still authored approximations, not a reproduction of all original pedestrian turning behavior.
 
 ## Native pedestrian ambient channel
 
@@ -509,7 +509,7 @@ LocalTimecycle now exposes those normalized object channels separately from buil
 
 This implements one source-backed part of character illumination. The pinned [Renderer::SetupLightingForEntity](https://github.com/gta-reversed/gta-reversed/blob/0076f9017b4aeef7433957ac2bd8b6988e9df166/source/game_sa/Renderer.cpp) also applies collision/contact and generated-light multipliers; app_light adds brightness adjustments and derives directional illumination separately. Those factors are not yet reproduced here. Directional lighting remains authored. The currently sampled public timecycp table gives object ambient `[0.959747850894928, 0.9454360008239746, 0.7137255072593689]` at 17:25/weather 0, so enabling the source channel does not by itself establish appropriate final brightness.
 
-GPU checks verify colored ambient replacement even with a different scene ambient, and addition of direct illumination. Unit checks cover independent timecycle fields, shared-uniform updates, clear/fallback and invalid-input preservation. The real Grove character run passes and its updated capture was inspected. Verified 490 unit tests/97 files, build and both GPU/Grove browser scenarios. Logs `/tmp/web-gta-object-ambient-{unit,build,browser}.log`. Overall character-lighting/pixel parity remains unverified.
+GPU checks verify colored ambient replacement even with a different scene ambient, and addition of direct illumination. Unit checks cover independent timecycle fields, shared-uniform updates, clear/fallback and invalid-input preservation. The real Grove character run passes and its updated capture was inspected. Verified 490 unit tests/97 files, build and both GPU/Grove browser scenarios. Logs `/tmp/gtair-object-ambient-{unit,build,browser}.log`. Overall character-lighting/pixel parity remains unverified.
 
 ## Collision contact brightness
 
@@ -519,7 +519,7 @@ The imported game now samples collision metadata beneath grounded feet once per 
 
 This probe and airborne retention are explicit integration approximations, not a transcription of original CPed collision selection/smoothing. The decoded contact plus world ambient factor now scales both imported-character ambient and direct light. Source prelight remains additive. Native timecycle must be active; missing contact metadata leaves the previous ambient-only behavior. Generated point lights, original directional illumination and brightness adjustments remain unfinished.
 
-The Grove reference reports packed byte `0x35` at the sampled standing/walking location: day brightness 5/30 and night brightness 3/30. Reviewed the updated `artifacts/native-grove-character.png`; the contact factor reduces the previously excessive brightness. Unit coverage includes packed interpolation, the entity multiplier, nearest unknown obstruction, sensor exclusion, bounded queries, and distinct triangle light bytes. GPU coverage checks direct-light multiplication, and the real Grove browser test requires a resolved contact byte. Verified 493 unit tests/98 files, build and GPU/Grove browser scenarios; logs `/tmp/web-gta-contact-light-{unit,build,browser}.log`.
+The Grove reference reports packed byte `0x35` at the sampled standing/walking location: day brightness 5/30 and night brightness 3/30. Reviewed the updated `artifacts/native-grove-character.png`; the contact factor reduces the previously excessive brightness. Unit coverage includes packed interpolation, the entity multiplier, nearest unknown obstruction, sensor exclusion, bounded queries, and distinct triangle light bytes. GPU coverage checks direct-light multiplication, and the real Grove browser test requires a resolved contact byte. Verified 493 unit tests/98 files, build and GPU/Grove browser scenarios; logs `/tmp/gtair-contact-light-{unit,build,browser}.log`.
 
 
 ## Acquired player body inputs
@@ -545,7 +545,7 @@ All source material texture names are empty. The source [ClothesBuilder.cpp](htt
 
 `ConstructGeometryArray` blends named Normal/Fat/Ripped geometry, and `CreateSkinnedClump` builds combined geometry and skin using a separate bones clump. The pinned source explicitly marks `ConstructTextures` and `ConstructGeometryAndSkinArrays` unreversed; their wrappers are not complete algorithm evidence. Remaining work includes validating the skeleton/template mapping, named-variant blending and seam handling, clothing/skin texture composition, material assignment and compatible animations. The reported geometry plugin 0x253f2fd is also still unsupported. No arbitrary texture-name fallback or FAM1-as-CJ substitution was added.
 
-Validation: all 18 clumps and five texture dictionaries parse; a repeat acquisition run uses the verified cache and regenerates the same inventory. The browser loads head and torso, selects all six named variants, verifies their vertex counts and captures their Normal clumps. Raw previews are untextured white silhouettes, so these captures prove geometry delivery, not appearance parity. Build passes. Logs: `/tmp/web-gta-player-{content,browser,build}.log`. Captures: `artifacts/native-player-head.png` and `artifacts/native-player-torso.png`.
+Validation: all 18 clumps and five texture dictionaries parse; a repeat acquisition run uses the verified cache and regenerates the same inventory. The browser loads head and torso, selects all six named variants, verifies their vertex counts and captures their Normal clumps. Raw previews are untextured white silhouettes, so these captures prove geometry delivery, not appearance parity. Build passes. Logs: `/tmp/gtair-player-{content,browser,build}.log`. Captures: `artifacts/native-player-head.png` and `artifacts/native-player-torso.png`.
 
 
 ## Player template and clothing palette remapping
@@ -558,7 +558,7 @@ All 18 acquired component variants map their positive-weight influences to the t
 
 The acquisition audit now acquires 12 files, parses 19 model clumps and five dictionaries, and regenerates `player/rig-comparison.json` for all 18 component variants. That report records variant names, source/destination bone counts, used target slots and absent unweighted IDs. `sources.json` includes the template URL/hash. Reproduction remains `node scripts/content/audit-player.mjs /absolute/content-directory`.
 
-Validation includes synthetic reordered palettes, rejected missing weighted bones, independent output storage, malformed hierarchy rejection, and the actual downloaded Normal/Fat/Ripped variants against the player template. All weighted source node IDs match their remapped destination node IDs. The player remains the authored placeholder until the remaining geometry, material and animation integration is complete. Logs: `/tmp/web-gta-player-remap-{audit,tests,all-unit,build}.log`.
+Validation includes synthetic reordered palettes, rejected missing weighted bones, independent output storage, malformed hierarchy rejection, and the actual downloaded Normal/Fat/Ripped variants against the player template. All weighted source node IDs match their remapped destination node IDs. The player remains the authored placeholder until the remaining geometry, material and animation integration is complete. Logs: `/tmp/gtair-player-remap-{audit,tests,all-unit,build}.log`.
 
 
 ## First assembled body diagnostic
@@ -573,7 +573,7 @@ A browser preview initially exposed a sideways stored template pose. Applying th
 
 The capture `artifacts/native-player-assembled.png` was visually inspected. It shows a recognizable textured body, but also visible gaps and raw-material artifacts around body/clothing boundaries. Their exact causes still require separating geometry/seam processing from texture composition. Consequently the helper is not yet installed as the playable character. The diagnostic replaces neither the authored default nor the existing session character. Stats blending, normal-CJ animation selection, seam treatment and native material composition remain unfinished.
 
-Validation: synthetic/data-contract checks verify source immutability, template palette use, explicit binding requirements and rejection of mixed variants. The browser test renders the native inputs, applies FatIdle, verifies counts and upright dimensions and reports no page errors. A first test-harness attempt removed live workshop controls and caused cleanup errors; the corrected probe overlays its own canvas and retains the workshop DOM. Final checks: 606 unit tests / 128 files and build pass; browser assembly test passes in 1.9 seconds. Logs: `/tmp/web-gta-player-assembly-{unit,all-unit,browser,build}.log`; capture metrics: `artifacts/native-player-assembled.json`.
+Validation: synthetic/data-contract checks verify source immutability, template palette use, explicit binding requirements and rejection of mixed variants. The browser test renders the native inputs, applies FatIdle, verifies counts and upright dimensions and reports no page errors. A first test-harness attempt removed live workshop controls and caused cleanup errors; the corrected probe overlays its own canvas and retains the workshop DOM. Final checks: 606 unit tests / 128 files and build pass; browser assembly test passes in 1.9 seconds. Logs: `/tmp/gtair-player-assembly-{unit,all-unit,browser,build}.log`; capture metrics: `artifacts/native-player-assembled.json`.
 
 ## Dedicated native base-body dictionaries
 
@@ -592,7 +592,7 @@ The public GTA Stuff file endpoint also supplies `player_torso.txd`, `player_fac
 
 With these inputs, the Normal-body browser preview shows skin and underwear with the earlier large waist/leg black patches removed. A solid-color diagnostic had shown connected waist/wrist/ankle geometry, and a flipped-V experiment worsened texture alignment; no UV-flip workaround was retained. Sharp shoulder protrusions remain visible with the FatIdle compatibility pose, and their geometry/pose cause is not yet resolved. The body is still not installed as the playable character. Continuous stat blending, clothing layers, shoulder/seam handling and the correct normal-CJ animation remain required.
 
-Validation: all three variants resolve exactly four dedicated rasters and five 32-bone meshes; wrong-dictionary and missing-file inputs fail. The browser preview checks exact Normal raster names, upright dimensions, vertex/triangle counts and disposal without page errors. All 608 tests in 129 files and the build pass. The browser diagnostic passes; its log also reports a multiple-Three.js-instance warning from the direct module-import harness, so this is not a warning-free runtime claim. Logs: `/tmp/web-gta-player-base-{browser,unit,build}.log`. Inspected capture: `artifacts/native-player-assembled.png`.
+Validation: all three variants resolve exactly four dedicated rasters and five 32-bone meshes; wrong-dictionary and missing-file inputs fail. The browser preview checks exact Normal raster names, upright dimensions, vertex/triangle counts and disposal without page errors. All 608 tests in 129 files and the build pass. The browser diagnostic passes; its log also reports a multiple-Three.js-instance warning from the direct module-import harness, so this is not a warning-free runtime claim. Logs: `/tmp/gtair-player-base-{browser,unit,build}.log`. Inspected capture: `artifacts/native-player-assembled.png`.
 
 ## Native player shoulder correction
 
@@ -604,7 +604,7 @@ The pinned [CPed::ShoulderBoneRotation](https://github.com/gta-reversed/gta-reve
 
 Rear, front and side captures show the pointed protrusions removed. Captures: `artifacts/native-player-assembled.png`, `artifacts/native-player-assembled-front.png` and `artifacts/native-player-assembled-side.png`. This remains an unclothed Normal-body diagnostic using FatIdle, not the final playable CJ or a pixel-parity comparison. Clothing composition, normal locomotion and gameplay installation remain unfinished.
 
-Tests cover mixed rotations against independent axis-matrix composition, arm-origin preservation, both singular quarter turns, helper-parent conversion and repeated-update stability. The build and browser check pass. The full unit run passed 610 tests but timed out in the existing three-minute traffic simulation test; the targeted traffic/shoulder rerun is recorded separately in `/tmp/web-gta-player-shoulders-recheck.log`. Other logs: `/tmp/web-gta-player-shoulders-{unit,build,browser}.log`.
+Tests cover mixed rotations against independent axis-matrix composition, arm-origin preservation, both singular quarter turns, helper-parent conversion and repeated-update stability. The build and browser check pass. The full unit run passed 610 tests but timed out in the existing three-minute traffic simulation test; the targeted traffic/shoulder rerun is recorded separately in `/tmp/gtair-player-shoulders-recheck.log`. Other logs: `/tmp/gtair-player-shoulders-{unit,build,browser}.log`.
 
 ## Native vest texture composition
 
@@ -614,7 +614,7 @@ The [pinned ClothesBuilder source](https://github.com/gta-reversed/gta-reversed/
 
 Pixel tests verify transparent holes, alpha values 1 and 128, layer ordering and source immutability. Native-data tests check every output pixel for Normal/Fat/Ripped, and confirm that the actual vest geometry replaces the bare torso. Browser cases render both bare and vest bodies with the shoulder correction; front, side and rear vest captures were inspected. The vest covers the torso while leaving skin visible at its openings. Lower-body clothing and shoes are not implemented by this change. Captures: `artifacts/native-player-vest{,-front,-side}.png`.
 
-Build and both browser cases pass. The first full unit run passed 612 tests and timed out in the existing three-minute traffic simulation test; the full-suite rerun with two workers passed all 613 tests in 131 files, recorded in `/tmp/web-gta-player-vest-unit-recheck.log`. Other logs: `/tmp/web-gta-player-vest-{unit,build,browser}.log`.
+Build and both browser cases pass. The first full unit run passed 612 tests and timed out in the existing three-minute traffic simulation test; the full-suite rerun with two workers passed all 613 tests in 131 files, recorded in `/tmp/gtair-player-vest-unit-recheck.log`. Other logs: `/tmp/gtair-player-vest-{unit,build,browser}.log`.
 
 ## Jeans and black low-top sneakers
 
@@ -633,7 +633,7 @@ The [MTA clothing reference](https://wiki.preview.multitheftauto.com/reference/I
 
 The browser renders bare, vest-only and classic outfits, applying the native shoulder correction after FatIdle. Inspected classic front, side and rear captures show the native vest, belt, jeans pockets/cuffs and black low-tops. Captures: `artifacts/native-player-classic{,-front,-side}.png`. This is a fully clothed assembly preview, not gameplay installation, continuous body-stat blending or a pixel-parity claim. Normal-CJ locomotion and animation-driven clothing seam checks remain required.
 
-Validation: all three discrete body variants resolve their native garment geometry and pass per-pixel checks for jeans/shoe composition; missing model and wrong dictionary inputs fail explicitly. All 614 tests in 131 files pass with two workers, the build passes, and all three browser assembly cases pass. Logs: `/tmp/web-gta-player-outfit-acquire.log` and `/tmp/web-gta-player-classic-{unit,build,browser}.log`.
+Validation: all three discrete body variants resolve their native garment geometry and pass per-pixel checks for jeans/shoe composition; missing model and wrong dictionary inputs fail explicitly. All 614 tests in 131 files pass with two workers, the build passes, and all three browser assembly cases pass. Logs: `/tmp/gtair-player-outfit-acquire.log` and `/tmp/gtair-player-classic-{unit,build,browser}.log`.
 
 ## Native player body in the gameplay character adapter
 
@@ -643,7 +643,7 @@ The new browser integration case assembles the **Fat** classic outfit, pairs it 
 
 Inspected walking and idle gameplay captures show the clothed native body replacing the authored player stand-in in the authored neighborhood. The idle shoes visibly clip into the ground: foot placement, animation-root alignment and ground adaptation remain unresolved. No compensating arbitrary height offset was added. The scene is not the separately imported native Grove Street region. Captures: `artifacts/native-cj-fat-{walking,running,idle}.png`.
 
-Validation covers explicit marker/convention rejection, required bones, 60 frames of walk/run/idle blended poses with both helper matrices checked against the source-derived correction, and successful live-session installation. The full pre-final-test suite passed 615 tests; the subsequent focused native-character run covers the added pose test. Build and gameplay browser check pass. Logs: `/tmp/web-gta-player-gameplay-{unit,poses,build,browser}.log`. Unsupported character actions continue to use the existing stand-in fallback; full CJ action coverage, normal locomotion, ground alignment and the importer UI remain unfinished.
+Validation covers explicit marker/convention rejection, required bones, 60 frames of walk/run/idle blended poses with both helper matrices checked against the source-derived correction, and successful live-session installation. The full pre-final-test suite passed 615 tests; the subsequent focused native-character run covers the added pose test. Build and gameplay browser check pass. Logs: `/tmp/gtair-player-gameplay-{unit,poses,build,browser}.log`. Unsupported character actions continue to use the existing stand-in fallback; full CJ action coverage, normal locomotion, ground alignment and the importer UI remain unfinished.
 
 ## Automatic CJ in imported regions
 
@@ -679,7 +679,7 @@ Validation: 685 tests / 144 files pass; Santa Maria and folder-switch browser
 checks pass; the normal-CJ replacement/locomotion regression passes (the optional
 fat-player case skipped without its reference directory); production build and
 smoke checks pass with no external runtime requests. Logs:
-`/tmp/web-gta-auto-cj-{unit,browser,replacement,production}.log`.
+`/tmp/gtair-auto-cj-{unit,browser,replacement,production}.log`.
 
 ## Mission-script model rebuild
 

@@ -31,7 +31,7 @@ await acquire(base+manifest.paths.dat.water,join(output,'water.dat'));
 await acquire(base+'models/particle.txd',join(output,'particle.txd'));
 await acquire(base+manifest.paths.dat.timecyc,join(output,'timecycp.dat'));
 const localArchive=join(output,'gta3.img');if(archive!==localArchive)await copyFile(archive,localArchive,constants.COPYFILE_FICLONE);
-const temp=await mkdtemp(join(tmpdir(),'web-gta-content-'));
+const temp=await mkdtemp(join(tmpdir(),'gtair-content-'));
 try{
  const modules={worldRegions:['WORLD_REGIONS'],img:['readImgIndex','readImgEntry'],ipl:['readIpl'],ide:['readIdeAssociations'],worldFolder:['planWorldFolder'],scene:['readScene'],sceneCollision:['planSceneCollision'],sceneWindowPlan:['catalogScenePlacements','planSceneWindow']};
  await writeFile(join(temp,'entry.ts'),Object.entries(modules).map(([name,exports])=>`export {${exports.join(',')}} from ${JSON.stringify(resolve('src/assets',name+'.ts'))};`).join('\n'));

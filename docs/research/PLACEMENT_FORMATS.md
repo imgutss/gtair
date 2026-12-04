@@ -254,7 +254,7 @@ Another real-data issue was `generic/dynamic2.ide`'s five-field type-one legacy 
 
 Chrome verification opened the assembled scene in gameplay, confirmed all 469 instances installed, found the player grounded, and moved roughly 4.1 world units with a 1.2-second W input while grounded. Screenshots `artifacts/native-grove-preview.png` and `artifacts/native-grove-walk.png` were inspected. The runtime still uses the authored character; camera/spawn selection, lighting, region-edge completeness and original visual parity are not established by this walk. No world assets were bundled.
 
-Ordinary validation: 480 tests across 96 files, build, and the district browser scenario pass. That browser case additionally narrows to one detailed placement, retains its distant static LOD, and restores the full selection. Real-asset audit outputs are `/tmp/web-gta-world-scene.json`, `/tmp/web-gta-grove-browser-summary.txt`, `/tmp/web-gta-grove-game-state.json`, `/tmp/web-gta-grove-browser.log`; temporary runners moved outside the ordinary suite to `/tmp/web-gta-world-scene.local.test.ts` and `/tmp/web-gta-grove-world.local.spec.ts`.
+Ordinary validation: 480 tests across 96 files, build, and the district browser scenario pass. That browser case additionally narrows to one detailed placement, retains its distant static LOD, and restores the full selection. Real-asset audit outputs are `/tmp/gtair-world-scene.json`, `/tmp/gtair-grove-browser-summary.txt`, `/tmp/gtair-grove-game-state.json`, `/tmp/gtair-grove-browser.log`; temporary runners moved outside the ordinary suite to `/tmp/gtair-world-scene.local.test.ts` and `/tmp/gtair-grove-world.local.spec.ts`.
 
 ## Preferred spawn for bounded scene imports
 

@@ -170,7 +170,7 @@ export class Hud {
     this.button('display').onclick = () => toggle('display');
     this.button('controls').onclick = () => toggle('controls');
 
-    /* Persian menu header (as web-gta-persian's): a language chip and a dubbing
+    /* Persian menu header: a language chip and a dubbing
      * chip under the location line. The language chip reloads the game (the
      * dictionary is applied once at boot); the dubbing chip is live and only
      * switches which audio the mission dialogue uses. */

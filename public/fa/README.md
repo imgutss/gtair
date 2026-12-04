@@ -1,6 +1,6 @@
 # GTAIR — Persian layer
 
-GTAIR is the Persian version of web-gta: Persian subtitles + Persian dub for the
+GTAIR is the Persian version of Grand Theft Auto: San Andreas: Persian subtitles + Persian dub for the
 intro missions, an FA/EN toggle, and Persian menus, over the unchanged game.
 
 ## What is Persian, and how

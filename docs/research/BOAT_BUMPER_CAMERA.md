@@ -77,7 +77,7 @@ Evidence: `artifacts/boat-bumper-camera-browser-final.log`,
 `artifacts/boat-bumper-camera-live.json`, `artifacts/boat-bumper-live-source.json`
 and `artifacts/boat-bumper-live-verification.json`.
 
-The `/web-gta/` production build passes (`artifacts/boat-bumper-camera-build.log`).
+The `/gtair/` production build passes (`artifacts/boat-bumper-camera-build.log`).
 The production browser smoke passes saved-game launch, walking, map waypoint,
 Greenwood entry/exit, pause/resume, aimed pistol, Rustler takeoff and gear control,
 with no page errors or failed requests

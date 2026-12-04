@@ -9,7 +9,7 @@ test('candidate projection carries GPU skinning through native filtering onto te
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/tests/fixtures/shadow-projection.html');
  const result=await page.evaluate(()=>(window as any).shadowProjectionProbe());
- await writeFile('/tmp/web-gta-projection-chain-flat.json',JSON.stringify(result,null,2));
+ await writeFile('/tmp/gtair-projection-chain-flat.json',JSON.stringify(result,null,2));
  expect(result.initial.pixels).toBeGreaterThan(100);expect(result.initial.mass).toBeGreaterThan(1000);
  // Source .4 bone displacement becomes .9*.4 terrain displacement, at 64px/unit.
  expect(Math.abs(result.moved.x-result.initial.x-23.04)).toBeLessThan(1);
@@ -37,7 +37,7 @@ test('candidate filtered silhouette projects onto actual Grove collision geometr
  expect(Number.isFinite(support)).toBe(true);for(let i=1;i<positions.length;i+=3)positions[i]-=support;
  await page.goto('/tests/fixtures/shadow-projection.html');
  const result=await page.evaluate(input=>(window as any).shadowProjectionProbe(input),{positions,indices:[...source.indices],lights:[...source.lights]});
- await writeFile('/tmp/web-gta-projection-chain-native.json',JSON.stringify({...result,center:center.toArray(),area,support},null,2));
+ await writeFile('/tmp/gtair-projection-chain-native.json',JSON.stringify({...result,center:center.toArray(),area,support},null,2));
  expect(result.vertices).toBeGreaterThan(0);expect(result.initial.mass).toBeGreaterThan(1000);
  expect(Math.abs(result.initial.x-127.5)).toBeLessThan(1);expect(result.initial.y).toBeGreaterThan(100);expect(result.initial.y).toBeLessThan(125);
  expect(Math.abs(result.moved.x-result.initial.x-23.04)).toBeLessThan(1);

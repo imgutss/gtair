@@ -65,11 +65,11 @@ production smoke passes. Inspected captures are
 `artifacts/native-las-venturas-neighbor-content.png`,
 `artifacts/native-chiliad-east-neighbor-content.png` and
 `artifacts/native-santa-maria-content.png`.
-Logs: `/tmp/web-gta-neighbor-world-audit.log`,
-`/tmp/web-gta-neighbor-district-index.log`,
-`/tmp/web-gta-neighbor-content-browser.log`,
-`/tmp/web-gta-neighbor-content-audit-final.log`,
-`/tmp/web-gta-neighbor-content-production.log`.
+Logs: `/tmp/gtair-neighbor-world-audit.log`,
+`/tmp/gtair-neighbor-district-index.log`,
+`/tmp/gtair-neighbor-content-browser.log`,
+`/tmp/gtair-neighbor-content-audit-final.log`,
+`/tmp/gtair-neighbor-content-production.log`.
 
 ## Grove Street neighboring terrain correction
 
@@ -114,7 +114,7 @@ reservoir water behavior or the dam's mission interactions.
 Validation: the real-folder browser case, seven folder-planner unit tests,
 the nine-region audit regression (including intentional dictionary-conflict
 failure), and the production build pass. Logs are
-`/tmp/web-gta-sherman-{audit,audit-test,browser,unit,build}.log`.
+`/tmp/gtair-sherman-{audit,audit-test,browser,unit,build}.log`.
 
 ### Selected-area preview framing
 
@@ -131,8 +131,8 @@ captures both raw content and the optional distance/LOD view. The latter is
 `artifacts/native-sherman-dam-lod-preview.png`; at this overview distance some
 models are outside their draw ranges, so it is not a complete-content overview.
 Dam walking and Gant/Grove folder switching pass after this change. Logs:
-`/tmp/web-gta-region-frame-final.log` and
-`/tmp/web-gta-region-frame-build.log`.
+`/tmp/gtair-region-frame-final.log` and
+`/tmp/gtair-region-frame-build.log`.
 
 Optional original footstep recordings can be acquired into the same depot with
 `node scripts/content/acquire-feet.mjs /absolute/path/to/content-depot`.
@@ -229,8 +229,8 @@ optional repair/texture files.
 Final validation: 622 unit tests in 133 files, all ten native-content browser
 tests (nine manual region cases plus the folder workflow), build and production
 smoke pass. Production reports no external runtime requests or exposed
-development hook. Logs: `/tmp/web-gta-folder-all-unit.log`,
-`/tmp/web-gta-folder-final-browser.log` and `/tmp/web-gta-folder-production.log`.
+development hook. Logs: `/tmp/gtair-folder-all-unit.log`,
+`/tmp/gtair-folder-final-browser.log` and `/tmp/gtair-folder-production.log`.
 
 ### Native environment travels with folder scenes
 
@@ -266,9 +266,9 @@ checks, not evidence of retail pixel parity.
 Environment validation passes 626 unit tests in 134 files, seven browser checks
 covering the real folder handoff and lighting/water/particle ownership and GPU
 behavior, plus build and production smoke. Logs:
-`/tmp/web-gta-folder-environment-all-unit.log`,
-`/tmp/web-gta-folder-environment-final-browser.log` and
-`/tmp/web-gta-folder-environment-production.log`. Production still has no
+`/tmp/gtair-folder-environment-all-unit.log`,
+`/tmp/gtair-folder-environment-final-browser.log` and
+`/tmp/gtair-folder-environment-production.log`. Production still has no
 external runtime requests or exposed development hook.
 
 ## Inspect distance and LOD transitions in the workshop
@@ -295,8 +295,8 @@ placement counts, zoom response, restoration of all 565 raw placements, stable
 retained geometry/texture counts, resetting on region replacement and successful
 gameplay handoff while preview filtering was enabled. Inspected
 `artifacts/native-gant-lod-preview.png`. Logs:
-`/tmp/web-gta-lod-preview-browser.log`, `/tmp/web-gta-lod-preview-unit.log` and
-`/tmp/web-gta-lod-preview-production.log`.
+`/tmp/gtair-lod-preview-browser.log`, `/tmp/gtair-lod-preview-unit.log` and
+`/tmp/gtair-lod-preview-production.log`.
 
 ## Gant Bridge and northern approach
 
@@ -422,14 +422,14 @@ Open the model workshop, select the depot's `gta3.img`, and load the region's ID
 
 Validation: 577 unit tests in 120 files and build pass. Optional `world-content.spec.ts` loads the actual mountain and Doherty assets through the browser worker, checks exact placement counts and enabled collision-backed entry, then verifies grounded movement. Both tests pass. Inspected `artifacts/native-mount-chiliad-content.png`, `native-doherty-content.png` and the walking capture. The previews show actual native mountain/road/vegetation and city meshes. Current diagnostic lighting and authored character are not a claim of original-game appearance parity.
 
-Production smoke also passes with no page errors, exposed development hooks or external runtime requests. Final content browser run: two passes in 7.6 seconds. Logs are `/tmp/web-gta-content-{audit,unit,mips,browser,build,production}.log`.
+Production smoke also passes with no page errors, exposed development hooks or external runtime requests. Final content browser run: two passes in 7.6 seconds. Logs are `/tmp/gtair-content-{audit,unit,mips,browser,build,production}.log`.
 
 
 ## Region presets and remaining-dependency audit
 
 The workshop's **Map region** selector supplies the audited center/radius, exterior selection and required static IPL filename for Mount Chiliad, Verdant Meadows, Doherty and Las Venturas. Manual edits return the selector to Custom area. The acquisition script and workshop share `WORLD_REGIONS`, avoiding separate preset coordinates. The local files are still selected explicitly; choosing a preset does not download or assemble assets automatically.
 
-All three collision-complete presets now pass browser scene assembly, exact placement counts and grounded walking: Mount Chiliad, Doherty and Las Venturas (three passes, 10.8 seconds). Inspected `artifacts/native-las-venturas-content.png`. Build passes and the refreshed acquisition audit retains the same four regional model/placement counts. Logs: `/tmp/web-gta-content-presets-{audit,browser,build}.log`.
+All three collision-complete presets now pass browser scene assembly, exact placement counts and grounded walking: Mount Chiliad, Doherty and Las Venturas (three passes, 10.8 seconds). Inspected `artifacts/native-las-venturas-content.png`. Build passes and the refreshed acquisition audit retains the same four regional model/placement counts. Logs: `/tmp/gtair-content-presets-{audit,browser,build}.log`.
 
 Verdant Meadows' missing `lod_airstrm_med_` is static `countn2.ipl` index 161, positioned at native `(540.6171875,2360.984375,29.859375)`. No placement in the loaded countn2 streams links to that static LOD. Other instances of the same model do have linked high-detail model 3175. This evidence does not justify excluding the unlinked instance from collision planning merely because its name starts with LOD. The region remains unavailable for walking until the content relationship or original behavior is resolved.
 
@@ -443,7 +443,7 @@ A follow-up scan of all 164 archived IPLs found the missing high-detail instance
 
 Generate it with `node scripts/content/repair-verdant-lod.mjs /absolute/content-directory`. In the workshop, select the Verdant Meadows preset and its normal source files/streams. Deselect `countn2_stream2.ipl` from **Additional archived streamed IPLs**, then choose `repairs/verdant-lod/countn2_stream2.ipl` under **Additional streamed .ipl files**. Keep `countn2_stream0.ipl` as the primary source and all other district streams selected. Assemble and use **Walk scene**. Loading both the original and replacement stream is intentionally not supported.
 
-Validation with this replacement: 74 model types, 142 placements, zero omitted placements, enabled collision-backed entry and grounded walking pass in the browser (one targeted test, 4.3 seconds). Inspected `artifacts/native-verdant-meadows-content.png`; the desert terrain, roads and aircraft-storage structures render. Build passes. A changed static IPL is rejected, and repeating the repair succeeds against the unchanged archive with the same output hash. The unmodified depot audit intentionally continues to report the original missing dependency. Logs: `/tmp/web-gta-verdant-{repair,repair-repeat,browser,build}.log`.
+Validation with this replacement: 74 model types, 142 placements, zero omitted placements, enabled collision-backed entry and grounded walking pass in the browser (one targeted test, 4.3 seconds). Inspected `artifacts/native-verdant-meadows-content.png`; the desert terrain, roads and aircraft-storage structures render. Build passes. A changed static IPL is rejected, and repeating the repair succeeds against the unchanged archive with the same output hash. The unmodified depot audit intentionally continues to report the original missing dependency. Logs: `/tmp/gtair-verdant-{repair,repair-repeat,browser,build}.log`.
 
 ## Terrain crossing a region boundary
 
@@ -460,7 +460,7 @@ The audit can reproduce this selection with `--collision-bounds`, writing `world
 | Doherty | 140 | 180 | 133 |
 | Las Venturas | 294 | 343 | 139 |
 
-All four expanded samples decode with zero omitted placements. The unmodified Verdant Meadows source still reports its documented unlinked LOD; the bounds audit does not silently apply the optional placement repair. Other expanded samples have no missing collision models. The expanded mountain scene passes browser assembly and grounded walking (4.5 seconds), and `artifacts/native-mount-chiliad-bounds-content.png` was visually inspected. Additional terrain/road meshes appear around the base. Synthetic tests cover a long terrain mesh with a distant origin, retained LOD ancestry, missing-bound fallback, asymmetric rotated bounds and interior exclusion. Logs: `/tmp/web-gta-terrain-bounds-{tests,rotation,audit,browser,unit,production}.log`.
+All four expanded samples decode with zero omitted placements. The unmodified Verdant Meadows source still reports its documented unlinked LOD; the bounds audit does not silently apply the optional placement repair. Other expanded samples have no missing collision models. The expanded mountain scene passes browser assembly and grounded walking (4.5 seconds), and `artifacts/native-mount-chiliad-bounds-content.png` was visually inspected. Additional terrain/road meshes appear around the base. Synthetic tests cover a long terrain mesh with a distant origin, retained LOD ancestry, missing-bound fallback, asymmetric rotated bounds and interior exclusion. Logs: `/tmp/gtair-terrain-bounds-{tests,rotation,audit,browser,unit,production}.log`.
 
 Final validation: 579 unit tests/121 files pass; the asymmetric rotation check also passes after strengthening its fixture. Production build/smoke passes with no page errors, exposed development hooks or external runtime requests.
 
@@ -484,7 +484,7 @@ At the same selection, LAe2 alone has 60 model types and 133 placements. Adding 
 
 This is bounded scene composition, not continuous world streaming. Up to 15 neighboring districts are accepted, with a combined 128 MiB IPL input limit and 200,000 source instances. Existing selected-scene model, geometry and memory limits remain enforced. Duplicate placement filenames and nested district requests are rejected. Synthetic tests verify that two districts sharing static index zero retain distinct LOD targets, and malformed namespaces are rejected.
 
-Validation: 588 unit tests passed before the final namespace-boundary test; all 16 scene tests passed afterward. Production build/smoke passed. The real combined-content browser test passed in 4.7 seconds. Logs: `/tmp/web-gta-district-{all-unit,focused-final,production,build-final,browser}.log`. Captures: `artifacts/native-la-border-content.png` and `artifacts/native-la-border-walking.png`.
+Validation: 588 unit tests passed before the final namespace-boundary test; all 16 scene tests passed afterward. Production build/smoke passed. The real combined-content browser test passed in 4.7 seconds. Logs: `/tmp/gtair-district-{all-unit,focused-final,production,build-final,browser}.log`. Captures: `artifacts/native-la-border-content.png` and `artifacts/native-la-border-walking.png`.
 
 
 ## Texture-gap comparison against a second public host
@@ -514,7 +514,7 @@ At this selection, countryS alone contains 79 model types / 134 placements. Addi
 
 Region definitions now carry optional neighboring districts and the default collision-boundary selection. Selecting a preset applies those defaults; manually changing the boundary option returns the selector to Custom area. The acquisition audit uses the same defaults and composes the same district groups. `world-content.json` now reports a per-region `selection`; its top-level `preset-defaults` indicates that individual presets can differ. `--collision-bounds` continues to force bounds for every preset. The four prior presets retain their prior default counts.
 
-Validation: all 589 unit tests in 123 files pass, production build/smoke passes with no external runtime requests, and the new content browser check passes. All region browser cases passed their final checks, including the existing mountain bounds case after updating its assertion for the intentional Custom area behavior. Logs: `/tmp/web-gta-chiliad-east-{audit,unit,production,all-browser,final-browser}.log`. Captures: `artifacts/native-chiliad-east-content.png` and `artifacts/native-chiliad-east-walking.png`.
+Validation: all 589 unit tests in 123 files pass, production build/smoke passes with no external runtime requests, and the new content browser check passes. All region browser cases passed their final checks, including the existing mountain bounds case after updating its assertion for the intentional Custom area behavior. Logs: `/tmp/gtair-chiliad-east-{audit,unit,production,all-browser,final-browser}.log`. Captures: `artifacts/native-chiliad-east-content.png` and `artifacts/native-chiliad-east-walking.png`.
 
 
 ## Regional lighting records
@@ -530,7 +530,7 @@ The updated native audit reports no omitted placements. All eight content browse
 
 The broader Doherty selection exposes `lodsion_09_sfs`, whose eight affected triangles request `ws_whitewall2_bottom` from `lod_sfse3.txd`. A fresh scan of all 2,750 dictionaries finds 26 exact-name candidates elsewhere, with differing sampler settings. Seven unique DFF/TXD files checked through GTA Stuff are byte-identical to their Noclip archive counterparts. No arbitrary cross-dictionary replacement is applied. Details, hashes and face counts are in the depot's `texture-gaps-public.json`.
 
-Inspected screenshots cover mountain and Doherty walking plus the expanded Las Venturas and desert assemblies. These verify visible native content, not pixel parity: the region edges remain finite, preview LODs are raw, and the walking character remains a placeholder. Logs: `/tmp/web-gta-preset-bounds-{audit,browser,build,unit}.log` and `/tmp/web-gta-preset-texture-gaps.log`.
+Inspected screenshots cover mountain and Doherty walking plus the expanded Las Venturas and desert assemblies. These verify visible native content, not pixel parity: the region edges remain finite, preview LODs are raw, and the walking character remains a placeholder. Logs: `/tmp/gtair-preset-bounds-{audit,browser,build,unit}.log` and `/tmp/gtair-preset-texture-gaps.log`.
 
 ## Gant Bridge bay-floor content
 
@@ -568,7 +568,7 @@ Validation: 677 tests across 142 files pass; the folder browser test passes
 (6.1 seconds); production build and smoke verification pass with no external
 runtime requests. Inspected `artifacts/native-gant-seabed-content.png` shows the
 bay-floor meshes beneath the bridge; the distant diagnostic view is not an
-appearance-fidelity measurement. Logs: `/tmp/web-gta-seabed-{audit,unit,browser,production}.log`.
+appearance-fidelity measurement. Logs: `/tmp/gtair-seabed-{audit,unit,browser,production}.log`.
 
 ## Region audit follows browser folder planning
 
@@ -601,7 +601,7 @@ a conflicting `chinagate` dictionary definition. The changed fixture makes
 Gant fail through the browser planner with process status 1 while Grove still
 assembles. The original depot is never edited. Validation passed in 7.8 seconds;
 all 114 source content files subsequently passed offline hash verification.
-Logs: `/tmp/web-gta-folder-audit.log`, `/tmp/web-gta-folder-audit-test.log`.
+Logs: `/tmp/gtair-folder-audit.log`, `/tmp/gtair-folder-audit-test.log`.
 
 ## Santa Maria Beach, pier and coastal seabed
 
@@ -665,7 +665,7 @@ capture establishes pixel parity. Full-world streaming remains absent.
 Validation: 679 tests across 142 files pass, both folder browser tests pass
 (9.8 seconds), and the eight-region audit/injected-conflict regression passes.
 Production build and smoke checks pass with no external runtime requests.
-Logs: `/tmp/web-gta-santa-maria-{audit,unit,browser,audit-test,production}.log`.
+Logs: `/tmp/gtair-santa-maria-{audit,unit,browser,audit-test,production}.log`.
 
 
 ## Native surface behavior tables
@@ -701,7 +701,7 @@ the adhesion and wet-grip tables (`src/simulation/nativeSurfaceGrip.ts`). Surfac
 steep slopes, stairs, soft landing and other behavior that still needs source-
 matched integration. Validation: 681 tests / 143 files pass, including the real
 hash-locked data, complete ID coverage, category validation and explicit
-adhesion pairs. Log: `/tmp/web-gta-surface-content-unit.log`.
+adhesion pairs. Log: `/tmp/gtair-surface-content-unit.log`.
 
 The sprint-eligibility field is now connected to imported on-foot movement and
 gait selection. See [surface movement](SURFACE_MOVEMENT.md) for the source rule,
@@ -742,10 +742,10 @@ captures: `artifacts/native-ganton-custom-area.png` and
 `artifacts/native-ganton-custom-walking.png`. Existing Grove and Gant folder
 loading/walking cases also pass. Eight planner tests, the two browser cases,
 the final blank-coordinate browser regression and production smoke pass.
-Logs: `/tmp/web-gta-custom-region-unit.log`,
-`/tmp/web-gta-custom-region-browser.log`,
-`/tmp/web-gta-custom-region-final-browser.log`,
-`/tmp/web-gta-custom-region-production.log`.
+Logs: `/tmp/gtair-custom-region-unit.log`,
+`/tmp/gtair-custom-region-browser.log`,
+`/tmp/gtair-custom-region-final-browser.log`,
+`/tmp/gtair-custom-region-production.log`.
 
 At this step continuous exploration was unfinished: gameplay installed one
 bounded scene, and the loader did not automatically select new district

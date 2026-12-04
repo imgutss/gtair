@@ -580,7 +580,7 @@ nine rasters at material alpha 255 and 40 and compares each RGB output with the
 decoded source-alpha blend equation. In the inspected Chrome run all eighteen
 comparisons had maximum channel error zero, and every zero-alpha texel preserved
 the background exactly. Results are written to
-`/tmp/web-gta-grass-alpha-audit.json`; regression tolerance permits up to two byte
+`/tmp/gtair-grass-alpha-audit.json`; regression tolerance permits up to two byte
 values of nonzero-alpha rounding across GPU implementations.
 
 This rules out lost texture alpha in the tested decoder/upload/material path.
@@ -667,8 +667,8 @@ The reference fixture contains 288 results from separately compiled C++ float
 expressions. Reproduce it from the project root:
 
 ```sh
-clang++ -O0 -ffp-contract=off tests/fixtures/native-grass-wind-reference.cpp -o /tmp/web-gta-wind-reference
-/tmp/web-gta-wind-reference > tests/fixtures/native-grass-wind-reference.json
+clang++ -O0 -ffp-contract=off tests/fixtures/native-grass-wind-reference.cpp -o /tmp/gtair-wind-reference
+/tmp/gtair-wind-reference > tests/fixtures/native-grass-wind-reference.json
 npx vitest run tests/native-grass-wind.test.ts --maxWorkers=2
 ```
 
@@ -827,8 +827,8 @@ Reproduce both read-only inventories with:
 GTA_CONTENT_DIR=/absolute/path/to/content-depot npx vitest run tests/native-proc-coverage.test.ts --maxWorkers=2
 ```
 
-Detailed results are written to `/tmp/web-gta-procedural-coverage.json` and
-`/tmp/web-gta-verdant-procedural-coverage.json`. The checks assert the observed
+Detailed results are written to `/tmp/gtair-procedural-coverage.json` and
+`/tmp/gtair-verdant-procedural-coverage.json`. The checks assert the observed
 archive and region counts and exercise the new procedural geometry on actual
 placed collision data. They do not create or render procedural objects.
 
@@ -867,7 +867,7 @@ a dummy. The distinction affects native scaling and temporary-object limits.
 The existing procedural coverage test now decodes this package and checks its
 three object classifications, duplicate-name handling and rejection of missing
 bounds or conflicting definitions. Detailed model results are written to
-`/tmp/web-gta-verdant-procedural-assets.json`. TypeScript validation passes.
+`/tmp/gtair-verdant-procedural-assets.json`. TypeScript validation passes.
 This verifies decoded dependencies; procedural scheduling, placement transforms,
 pool ownership and drawing these models in walking sessions remain unfinished.
 
@@ -895,7 +895,7 @@ rule/triangle pairs using point samples (0.5,0.5) and transform samples
 eighty buildings, ten require alignment, and none satisfy the native visual
 scaling condition for these inputs. These are explicit-sample evaluations, not
 a reconstruction of actual random consumption or spawned-object counts. Results
-are in `/tmp/web-gta-verdant-procedural-transforms.json`.
+are in `/tmp/gtair-verdant-procedural-transforms.json`.
 
 The pinned `Core/Matrix.cpp` was freshly byte-verified, SHA-256
 `d6c992c7b0576b97463ee98844b992f754c0ea8b64dcd3c4167fe9f19356207c`:
@@ -931,7 +931,7 @@ random branch; with every allocation succeeding, they produce 149 attempts
 and 149 finite transformed placements. This is a counterfactual distribution
 inventory, **not** a live object count: the shared object/matrix pools, temporary
 object cap, triangle retention, removal ordering and frame scheduling are not
-connected yet. Output is `/tmp/web-gta-verdant-procedural-distribution.json`.
+connected yet. Output is `/tmp/gtair-verdant-procedural-distribution.json`.
 No procedural objects were added to the shipped scene in this step.
 
 Tests cover integer and fractional density boundaries, sample consumption,
@@ -972,7 +972,7 @@ and no detached slots. Removing all candidate triangles destroys exactly 149
 entries and restores 512 free slots and zero counts. This validates ownership
 against the real candidate geometry; it does not establish live frame scheduling,
 rendering, global RNG initialization or full-world pool occupancy. The detailed
-report remains `/tmp/web-gta-verdant-procedural-distribution.json`.
+report remains `/tmp/gtair-verdant-procedural-distribution.json`.
 
 Tests additionally cover duplicate-surface rule order, other owners surviving a
 removal, slot reuse order, both caps, null entity allocation, successful and
@@ -1007,7 +1007,7 @@ entries. Releasing every entity destroys all 149 exactly once and restores all
 512 procedural slots and all counters. This audit uses the input entity order
 and successful adapter allocations; it is not a certification of original
 sector/frame scheduling. Output:
-`/tmp/web-gta-verdant-procedural-lifecycle.json`.
+`/tmp/gtair-verdant-procedural-lifecycle.json`.
 
 The walking runtime still uses its existing grass-only hooks. Shipping this
 connection requires transporting the selected native procedural model package

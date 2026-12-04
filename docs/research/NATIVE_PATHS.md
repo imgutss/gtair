@@ -86,7 +86,7 @@ logical payload, SHA-256
 Validation: four targeted tests pass, covering signed fields, reserved-array
 offsets, padding, malformed headers/addresses/spans and the complete native
 graph's active references. The production build passes. Logs:
-`/tmp/web-gta-native-path-{audit,tests,build}.log`.
+`/tmp/gtair-native-path-{audit,tests,build}.log`.
 
 ## Map-workshop path inspection
 
@@ -119,9 +119,9 @@ Unit checks cover crossing endpoints, coordinate conversion, categories and
 unresolved destinations.
 
 Validation: 694 tests / 148 files, two browser cases and production smoke pass.
-Logs: `/tmp/web-gta-path-overlay-all-unit.log`,
-`/tmp/web-gta-path-overlay-final-browser.log` and
-`/tmp/web-gta-path-overlay-production.log`.
+Logs: `/tmp/gtair-path-overlay-all-unit.log`,
+`/tmp/gtair-path-overlay-final-browser.log` and
+`/tmp/gtair-path-overlay-production.log`.
 
 ## Remaining integration
 
@@ -150,10 +150,10 @@ reuse and disposal. Unit coverage checks direction reversal, cross-area
 addresses with equal node indices, non-endpoint anchors and arrow orientation.
 
 Six targeted tests, the two-region browser case and build pass. Logs:
-`/tmp/web-gta-path-direction-final-unit.log`,
-`/tmp/web-gta-path-direction-final-browser.log`,
-`/tmp/web-gta-path-direction-build.log` and
-`/tmp/web-gta-path-directions-audit.log`.
+`/tmp/gtair-path-direction-final-unit.log`,
+`/tmp/gtair-path-direction-final-browser.log`,
+`/tmp/gtair-path-direction-build.log` and
+`/tmp/gtair-path-directions-audit.log`.
 
 The available `CarCtrl.cpp` still delegates lane-positioning/road-joining
 functions to the original executable. `OneWayLaneOffset` alone does not establish

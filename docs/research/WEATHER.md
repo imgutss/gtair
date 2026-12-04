@@ -20,7 +20,7 @@ Inspected remote files were pinned to revision `eb06ee545af46298696532b6f394cf83
 | euryopa.cpp | `4b8841011ee4d2a62b135fe1831e9efe2ec9f181da4078e15b360d8ad706ddb7` |
 | timecycle.cpp | `cfe75a04dc148b6d448de1468e057100aefb5c8f05edc04521d1a6000cb2624e` |
 
-Inspection copies: `/tmp/web-gta-euryopa-main.cpp` and `/tmp/web-gta-euryopa-timecycle.cpp`. This behavior is encoded independently in the small `viewerFoggyness` adapter; no external runtime dependency or server is introduced.
+Inspection copies: `/tmp/gtair-euryopa-main.cpp` and `/tmp/gtair-euryopa-timecycle.cpp`. This behavior is encoded independently in the small `viewerFoggyness` adapter; no external runtime dependency or server is introduced.
 
 ## Integration and limits
 
@@ -28,4 +28,4 @@ Inspection copies: `/tmp/web-gta-euryopa-main.cpp` and `/tmp/web-gta-euryopa-tim
 
 The adapter includes blend support for future old/new weather input, but the current selector uses static weather. It does not schedule weather transitions or implement region lists, San Fierro moving fog, rain, sand particles, wet roads, wind, clouds, sun suppression or underwater detection. Selecting the underwater timecycle row alone does not establish actual underwaterness. Original weather update code or matched runtime measurements are still needed to replace the viewer approximation and validate intermediate values.
 
-Verification: 563 tests/116 files with native references and build pass. Unit coverage checks all 23 flags, blended endpoints, cache invalidation and independence from fog distance. Three browser checks pass: real lighting-picker selection/replacement/clear, sky geometry GPU probe and WorldLighting sky integration. The latter observes below-horizon pixels change from `[60,60,60]` to `[0,0,255]` for a diagnostic blue horizon at full fog, then return exactly when cleared. This demonstrates the connection; it is not a retail weather comparison. Logs: `/tmp/web-gta-weather-{focused,unit,build,browser}.log`.
+Verification: 563 tests/116 files with native references and build pass. Unit coverage checks all 23 flags, blended endpoints, cache invalidation and independence from fog distance. Three browser checks pass: real lighting-picker selection/replacement/clear, sky geometry GPU probe and WorldLighting sky integration. The latter observes below-horizon pixels change from `[60,60,60]` to `[0,0,255]` for a diagnostic blue horizon at full fog, then return exactly when cleared. This demonstrates the connection; it is not a retail weather comparison. Logs: `/tmp/gtair-weather-{focused,unit,build,browser}.log`.

@@ -65,5 +65,5 @@ Evidence: `artifacts/seated-script-matrices-before.log`,
 The final full unit suite passes 5,395 tests with 51 skipped
 (`artifacts/seated-matrices-final-unit.log`). All three final native-model/
 player/NPC matrix browser checks pass (`artifacts/seated-matrices-final-browser.log`).
-The production build and complete smoke check pass under `/web-gta/` with no
+The production build and complete smoke check pass under `/gtair/` with no
 browser exceptions or failed requests (`artifacts/seated-matrices-production-recheck.log`).

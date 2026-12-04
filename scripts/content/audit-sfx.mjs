@@ -12,7 +12,7 @@ const ids=requested.length?requested.map(value=>{
  if(!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value)))throw new Error('Bank IDs must be nonnegative integers.');return Number(value);
 }):[0,1,2,3,4,5,6];
 if(ids.length>128||new Set(ids).size!==ids.length)throw new Error('Choose at most 128 distinct bank IDs.');
-const temporary=await mkdtemp(join(tmpdir(),'web-gta-sfx-'));
+const temporary=await mkdtemp(join(tmpdir(),'gtair-sfx-'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
  await build({input:resolve('src/assets/sfx.ts'),platform:'node',output:{file:join(temporary,'sfx.mjs'),format:'esm'}});

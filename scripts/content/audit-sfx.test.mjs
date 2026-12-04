@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 
 test('SFX audit resolves multiple packages, reports exact PCM and preserves existing output',async()=>{
- const root=await mkdtemp(join(tmpdir(),'web-gta-sfx-audit-test-'));
+ const root=await mkdtemp(join(tmpdir(),'gtair-sfx-audit-test-'));
  try{
   await mkdir(join(root,'audio','CONFIG'),{recursive:true});await mkdir(join(root,'audio','SFX'));
   const packages=Buffer.alloc(104);packages.write('SECOND',0);packages.write('FIRST',52);

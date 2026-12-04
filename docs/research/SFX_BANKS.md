@@ -203,7 +203,7 @@ and production smoke pass. The normal-CJ browser case imports the real folder,
 asserts seven banks installed and verifies native shots started while walking in
 Grove Street. Format/range tests exercise all categories, the actual acquired
 package, wrong-package rejection, truncation and invalid file bundles. Logs:
-`/tmp/web-gta-native-footsteps-{unit,browser,build,production}.log`. No listening
+`/tmp/gtair-native-footsteps-{unit,browser,build,production}.log`. No listening
 comparison against retail gameplay was performed. Native audio remains external
 to the repository and is never fetched by the production game.
 
@@ -236,7 +236,7 @@ loudness or hardware output.
 
 Validation: 673 unit tests in 141 files, both native-player browser cases, build
 and production smoke pass. Logs:
-`/tmp/web-gta-native-headroom-{unit,browser,production}.log`.
+`/tmp/gtair-native-headroom-{unit,browser,production}.log`.
 
 ## Inaudible one-shot lifecycle
 
@@ -258,7 +258,7 @@ also confirm suspended context and zero one-shot voices.
 
 Validation: all 673 unit tests, both native-player browser cases (including the
 three independent inaudible-settings cases), build and production smoke pass.
-Logs: `/tmp/web-gta-native-audio-lifecycle-{unit,browser,production}.log`.
+Logs: `/tmp/gtair-native-audio-lifecycle-{unit,browser,production}.log`.
 
 ## Native footstep frequency variation
 
@@ -287,7 +287,7 @@ claimed.
 
 Validation: 675 unit tests in 142 files, both native-player browser cases, build
 and production smoke pass. Logs:
-`/tmp/web-gta-native-frequency-{unit,browser,production}.log`.
+`/tmp/gtair-native-frequency-{unit,browser,production}.log`.
 
 ## Native combat audio pass
 

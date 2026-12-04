@@ -70,13 +70,13 @@ and walking, custom Ganton loading, route rendering and cancellation. Inspected
 All 723 unit tests across 155 files, three browser cases, the content-audit
 regression and production smoke pass.
 
-Logs: `/tmp/web-gta-district-index-audit.log` (initial gap discovery),
-`/tmp/web-gta-district-index-final-audit.log`,
-`/tmp/web-gta-district-index-world.log`,
-`/tmp/web-gta-district-index-regression.log`,
-`/tmp/web-gta-district-index-browser.log`,
-`/tmp/web-gta-district-index-all-tests.log`,
-`/tmp/web-gta-district-index-production.log`.
+Logs: `/tmp/gtair-district-index-audit.log` (initial gap discovery),
+`/tmp/gtair-district-index-final-audit.log`,
+`/tmp/gtair-district-index-world.log`,
+`/tmp/gtair-district-index-regression.log`,
+`/tmp/gtair-district-index-browser.log`,
+`/tmp/gtair-district-index-all-tests.log`,
+`/tmp/gtair-district-index-production.log`.
 
 ## Automatic discovery for custom areas
 
@@ -117,11 +117,11 @@ the existing manual custom-area workflow. All 726 unit tests across 156 files,
 both browser workflows and production smoke pass. A final change avoids spreading
 large streamed placement arrays onto the JavaScript call stack; its focused tests
 and build also pass. Logs:
-`/tmp/web-gta-district-discovery-unit.log`,
-`/tmp/web-gta-district-discovery-browser.log`,
-`/tmp/web-gta-district-discovery-final-browser.log`,
-`/tmp/web-gta-district-discovery-all-tests.log`,
-`/tmp/web-gta-district-discovery-production.log`.
+`/tmp/gtair-district-discovery-unit.log`,
+`/tmp/gtair-district-discovery-browser.log`,
+`/tmp/gtair-district-discovery-final-browser.log`,
+`/tmp/gtair-district-discovery-all-tests.log`,
+`/tmp/gtair-district-discovery-production.log`.
 
 ## Reusable folder metadata
 

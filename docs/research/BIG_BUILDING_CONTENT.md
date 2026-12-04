@@ -102,7 +102,7 @@ Validation passed:
 Inspected `artifacts/native-verdant-meadows-walking.png`: textured desert ground,
 trailer, control tower and mountain backdrop render. The capture uses the authored
 placeholder character and is not evidence of pixel parity. Logs are under
-`/tmp/web-gta-big-building-{unit,reference,trailer,browser,audit,production}.log`.
+`/tmp/gtair-big-building-{unit,reference,trailer,browser,audit,production}.log`.
 
 The optional IPL repair remains historical, separately identified reconstruction.
 It is no longer needed for the default native collision policy. Full retail

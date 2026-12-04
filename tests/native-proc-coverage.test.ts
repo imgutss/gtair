@@ -39,7 +39,7 @@ test.skipIf(!process.env.GTA_CONTENT_DIR)('archive collision inventory locates s
   if(surfaces.size)models.push({archive:entry.name,model:model.name,surfaces:[...surfaces].map(([id,triangles])=>({id,name:NATIVE_SURFACE_NAMES[id],triangles,rules:rules.filter(rule=>rule.surface===id).map(rule=>rule.modelName)}))});
  }
  const result={collections:entries.length,totalModels,matchingModels:models.length,matchingTriangles:models.reduce((n,m)=>n+m.surfaces.reduce((s,v)=>s+v.triangles,0),0),models};
- await writeFile('/tmp/web-gta-procedural-coverage.json',JSON.stringify(result,null,2));
+ await writeFile('/tmp/gtair-procedural-coverage.json',JSON.stringify(result,null,2));
  expect(entries).toHaveLength(216);expect(totalModels).toBe(8255);expect(models).toHaveLength(446);expect(result.matchingTriangles).toBe(40529);
 },30000);
 
@@ -64,7 +64,7 @@ test.skipIf(!process.env.GTA_CONTENT_DIR)('Verdant Meadows resolves procedural s
  const collisionSources=await readSceneCollisionSources({file:request.file,allArchiveCollisions:true},await readImgIndex(request.file));
  const assetSource={file:request.file,associations:request.associations,parents:request.parents,collisions:collisionSources.models!,objects};
  const assets=await readNativeProcAssets(modelNames,assetSource);
- await writeFile('/tmp/web-gta-verdant-procedural-assets.json',JSON.stringify(assets.map(asset=>({name:asset.name,id:asset.definition.id,kind:asset.entityKind,dictionaries:asset.dictionaryNames,textures:asset.textures.length,collisionMinimum:asset.collision.bounds.min,triangles:asset.model.geometries.reduce((n,g)=>n+g.indices.length/3,0),notices:asset.notices})),null,2));
+ await writeFile('/tmp/gtair-verdant-procedural-assets.json',JSON.stringify(assets.map(asset=>({name:asset.name,id:asset.definition.id,kind:asset.entityKind,dictionaries:asset.dictionaryNames,textures:asset.textures.length,collisionMinimum:asset.collision.bounds.min,triangles:asset.model.geometries.reduce((n,g)=>n+g.indices.length/3,0),notices:asset.notices})),null,2));
  expect(assets).toHaveLength(8);
  expect(assets.filter(asset=>asset.entityKind==='object').map(asset=>asset.name).sort()).toEqual(['sand_josh1','sand_josh2','sjmcacti2']);
  expect(assets.every(asset=>asset.notices.length===0)).toBe(true);
@@ -101,7 +101,7 @@ test.skipIf(!process.env.GTA_CONTENT_DIR)('Verdant Meadows resolves procedural s
   });
   distribution.push({model:asset.name,...result,placements});
  }
- await writeFile('/tmp/web-gta-verdant-procedural-distribution.json',JSON.stringify({assumption:'Shared procedural pool, zero external temporary objects, successful entity constructors; no frame scheduling or grid rules',pool:pool.snapshot(),pairs:distribution.length,attempted:distribution.reduce((n,r)=>n+r.attempted,0),distribution},null,2));
+ await writeFile('/tmp/gtair-verdant-procedural-distribution.json',JSON.stringify({assumption:'Shared procedural pool, zero external temporary objects, successful entity constructors; no frame scheduling or grid rules',pool:pool.snapshot(),pairs:distribution.length,attempted:distribution.reduce((n,r)=>n+r.attempted,0),distribution},null,2));
  expect(distribution).toHaveLength(280);
  expect(distribution.reduce((n,r)=>n+r.attempted,0)).toBe(140);
  expect(pool.snapshot().active).toBe(distribution.reduce((n,r)=>n+r.added,0));
@@ -125,11 +125,11 @@ test.skipIf(!process.env.GTA_CONTENT_DIR)('Verdant Meadows resolves procedural s
  for(const entity of entities)terrainPool.releaseEntity(entity.identity);
  expect(released).toBe(installed);expect(terrainPool.size).toBe(0);expect(manager.snapshot()).toEqual({free:512,active:0,detached:0,matrices:0,temporaryObjects:0});
  expect(adapter.snapshot()).toEqual({entities:0,colliders:0});expect(proceduralWorld.bodies.len()).toBe(0);expect(proceduralWorld.colliders.len()).toBe(0);adapter.dispose();proceduralWorld.free();
- await writeFile('/tmp/web-gta-verdant-procedural-lifecycle.json',JSON.stringify({...lifecycle,released,after:manager.snapshot()},null,2));
+ await writeFile('/tmp/gtair-verdant-procedural-lifecycle.json',JSON.stringify({...lifecycle,released,after:manager.snapshot()},null,2));
 
- await writeFile('/tmp/web-gta-verdant-procedural-transforms.json',JSON.stringify(transforms,null,2));
+ await writeFile('/tmp/gtair-verdant-procedural-transforms.json',JSON.stringify(transforms,null,2));
  expect(transforms).toHaveLength(160);
- await writeFile('/tmp/web-gta-verdant-procedural-coverage.json',JSON.stringify({entities:entities.length,matches,camera,candidateTriangles:candidates.length,ruleTrianglePairs:geometry.length,eligiblePairs:eligible.length,example:eligible[0]&&{model:eligible[0].model,center:eligible[0].triangle.center,normal:eligible[0].triangle.normal,density:eligible[0].triangle.density,point:eligible[0].triangle.point(.5,.5)}},null,2));
+ await writeFile('/tmp/gtair-verdant-procedural-coverage.json',JSON.stringify({entities:entities.length,matches,camera,candidateTriangles:candidates.length,ruleTrianglePairs:geometry.length,eligiblePairs:eligible.length,example:eligible[0]&&{model:eligible[0].model,center:eligible[0].triangle.center,normal:eligible[0].triangle.normal,density:eligible[0].triangle.density,point:eligible[0].triangle.point(.5,.5)}},null,2));
  expect(entities).toHaveLength(19);expect(matches).toHaveLength(17);expect(matches.reduce((sum,m)=>sum+m.surfaces.reduce((n,s)=>n+s.triangles,0),0)).toBe(1539);
  expect(candidates).toHaveLength(146);expect(geometry).toHaveLength(280);expect(eligible).toHaveLength(160);expect(eligible.every(row=>row.triangle.point(.5,.5).every(Number.isFinite))).toBe(true);
 },30000);

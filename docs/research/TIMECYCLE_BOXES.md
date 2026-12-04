@@ -29,7 +29,7 @@ The next integration must pass boxes through the imported-scene handoff, prepare
 
 Synthetic tests cover 9/10/11/12-field layouts, comma-separated rows, comments, line numbers, malformed fields and the modifier-count limit. A real-content test parses all 53 static IPLs and verifies eight boxes, three full-strength extra-color records and four 0.9 LOD records. A scene test verifies preservation across two district namespaces. Browser verification checks that the actual countryS bounds survive the worker into workshop metadata while terrain assembly and grounded walking continue to pass.
 
-Final checks: 593 unit tests / 124 files pass; production build/smoke passes; the real-content browser case passes in 4.7 seconds. Logs: `/tmp/web-gta-tcyc-{focused,audit,unit,browser,production}.log`. Re-running the world content audit also regenerates `timecycle-boxes.json`.
+Final checks: 593 unit tests / 124 files pass; production build/smoke passes; the real-content browser case passes in 4.7 seconds. Logs: `/tmp/gtair-tcyc-{focused,audit,unit,browser,production}.log`. Re-running the world content audit also regenerates `timecycle-boxes.json`.
 
 
 ## Native spatial evaluator
@@ -42,7 +42,7 @@ Regression examples include: 15 units outside a box horizontally and 5 verticall
 
 At this commit the evaluator was not yet connected to the playable-scene handoff, lighting cache or scene LOD selection, so it did not change gameplay appearance. The next sections connect it: `LocalTimecycle` applies the boxes (`src/world/LocalTimecycle.ts`), and `src/main.ts` prepares each streamed window's boxes with `prepareTimecycleBoxes`. Integration must use the prepared evaluator rather than duplicating its rules in the renderer, and validate camera/position changes and scene lifecycle with browser tests.
 
-Evaluator validation: 597 unit tests / 125 files pass; all four spatial tests pass after strengthening the color assertions; TypeScript and production build pass. Logs: `/tmp/web-gta-spatial-tcyc-{unit,tests,build}.log`.
+Evaluator validation: 597 unit tests / 125 files pass; all four spatial tests pass after strengthening the color assertions; TypeScript and production build pass. Logs: `/tmp/gtair-spatial-tcyc-{unit,tests,build}.log`.
 
 
 ## Playable color and fog integration
@@ -55,7 +55,7 @@ The source-backed sky, ambient/object ambient, water and fog channels now reach 
 
 Source `CRenderer::ConstructRenderList` multiplies `ms_lowLodDistScale` by the regional result (Renderer.cpp line 954 at the pinned revision); it does not uniformly multiply every object's draw distance. Low-LOD distance application has since followed that path: `WorldLighting` computes the scale with the regional multiplier (`nativeLowLodScale` in `src/world/nativeLowLod.ts`), and `src/render/sceneVisibility.ts` applies it only to the big-building LOD roots, leaving general object draw distances unchanged. This supersedes the earlier statement that the evaluator is wholly disconnected from gameplay.
 
-Validation: 598 unit tests / 125 files passed, including atomic modifier replacement, axis conversion, same-time position invalidation, cache reuse and table reload behavior. Browser tests verify parented world-space camera sampling, source regional ambient, regional-before-altitude clipping and authored fallback after clearing the table. An imported countryside test verifies the actual countryS modifier arrives in the game. Both browser tests pass. Build/production smoke also passes. Logs: `/tmp/web-gta-tcyc-runtime-{all-unit,browser,production}.log`.
+Validation: 598 unit tests / 125 files passed, including atomic modifier replacement, axis conversion, same-time position invalidation, cache reuse and table reload behavior. Browser tests verify parented world-space camera sampling, source regional ambient, regional-before-altitude clipping and authored fallback after clearing the table. An imported countryside test verifies the actual countryS modifier arrives in the game. Both browser tests pass. Build/production smoke also passes. Logs: `/tmp/gtair-tcyc-runtime-{all-unit,browser,production}.log`.
 
 
 ## Low-LOD range integration
@@ -66,7 +66,7 @@ Low-LOD scaling is now connected to playable imported visibility. The source cla
 
 The exterior camera-height multiplier is one through height 80, increases linearly to 2.2 at height 250, and remains capped above that. Interior scenes omit this height contribution. The regional multiplier multiplies that result. `WorldLighting` computes the factor from the same world-space camera position as regional lighting, then passes it into imported scene visibility. With no native table, the regional factor is one while the source camera-height rule still applies. Ordinary props and intermediate LOD objects with their own parent do not receive this scale. This supersedes the earlier pending-integration notes.
 
-Validation: 602 unit tests / 126 files pass. Tests distinguish root/ordinary/nested objects, verify clipping-before-scaling, confirm pre-scale fade width, and exercise the 80/250 height thresholds and interior rule. The browser probe confirms a parented camera at height 350 produces 1.925 inside a 0.875 region and 2.2 outside; the actual eastern countryside still assembles and supports walking. Both browser tests pass. Production smoke/build passes. Logs: `/tmp/web-gta-low-lod-{all-unit,browser,production}.log`.
+Validation: 602 unit tests / 126 files pass. Tests distinguish root/ordinary/nested objects, verify clipping-before-scaling, confirm pre-scale fade width, and exercise the 80/250 height thresholds and interior rule. The browser probe confirms a parented camera at height 350 produces 1.925 inside a 0.875 region and 2.2 outside; the actual eastern countryside still assembles and supports walking. Both browser tests pass. Production smoke/build passes. Logs: `/tmp/gtair-low-lod-{all-unit,browser,production}.log`.
 
 
 ## Partially loaded LOD relationships
@@ -75,4 +75,4 @@ The visibility adapter now keeps a declared IPL LOD relationship separate from t
 
 Source `FileLoader.cpp::LinkLods` assigns the parent entity from the IPL index independently of whether the model has a RenderWare object; renderer fade/root checks use that entity relationship. The browser now uses `placement.lodIndex >= 0` for the same relationship distinction. Only the loaded graph supplies parent origins and child coverage, so an unavailable parent's origin still falls back to the child's own origin. This repair does not claim complete streaming or reconstruct missing parent transforms.
 
-Validation: 603 unit tests / 126 files and production build/smoke pass. Logs: `/tmp/web-gta-unloaded-lod-{before,after,all-unit,production}.log`.
+Validation: 603 unit tests / 126 files and production build/smoke pass. Logs: `/tmp/gtair-unloaded-lod-{before,after,all-unit,production}.log`.

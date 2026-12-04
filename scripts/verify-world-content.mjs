@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-const base=process.argv[2]??'https://sir-teo.github.io/web-gta/play/world/';
+const base=process.argv[2]??'https://web-gta-fa.vercel.app/play/world/';
 const expected=JSON.parse(readFileSync('public/play/world/manifest.json','utf8'));
 const response=await fetch(new URL('manifest.json',base));if(!response.ok)throw Error('World manifest unavailable');
 const manifest=await response.json();if(JSON.stringify(manifest)!==JSON.stringify(expected))throw Error('Published world manifest differs');

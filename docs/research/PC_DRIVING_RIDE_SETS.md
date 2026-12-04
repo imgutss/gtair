@@ -85,7 +85,7 @@ Screenshots `artifacts/car-driveby-left-492-{0,80,100}.png` and
 captures.
 
 The final full suite passes **17,751 tests / 51 skipped** across 892 passing
-files. TypeScript and the `/web-gta/` production build pass. The production
+files. TypeScript and the `/gtair/` production build pass. The production
 browser smoke passes saved-game launch, walking, map waypoint, Greenwood entry
 and exit, pause/resume, aimed pistol, Rustler takeoff and landing-gear control,
 with no page errors or failed requests. Evidence:

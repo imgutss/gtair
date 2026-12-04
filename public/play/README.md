@@ -9,7 +9,7 @@ The game has one world entry. `world-start.scene.bin` bootstraps Grove Street wi
 Source URLs/checksums are recorded in `scripts/content/world-sources.json`, `scripts/content/vehicle-sources.json` and the world manifest. Native assets retain their original ownership.
 
 ```sh
-GTA_PUBLISH_PACK=1 GTA_CONTENT_DIR=/absolute/path/to/web-gta-content npx vitest run tests/build-pages-scene.test.ts
-GTA_BUILD_RADAR=1 GTA_CONTENT_DIR=/absolute/path/to/web-gta-content npx vitest run tests/build-native-radar.test.ts
+GTA_PUBLISH_PACK=1 GTA_CONTENT_DIR=/absolute/path/to/gtair-content npx vitest run tests/build-pages-scene.test.ts
+GTA_BUILD_RADAR=1 GTA_CONTENT_DIR=/absolute/path/to/gtair-content npx vitest run tests/build-native-radar.test.ts
 npm run test:production
 ```

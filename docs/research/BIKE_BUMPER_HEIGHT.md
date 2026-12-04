@@ -82,7 +82,7 @@ The car bumper controls and ten-boat regressions pass in
 recorded in `artifacts/bike-camera-bone-source-files.json`.
 
 The full suite passes **17,991 tests / 51 skipped** across 893 passing files.
-TypeScript and the `/web-gta/` production build pass. The production browser
+TypeScript and the `/gtair/` production build pass. The production browser
 smoke passes saved-game launch, walking, map waypoint, Greenwood entry/exit,
 pause/resume, aimed pistol, Rustler takeoff and gear control, with no page errors
 or failed requests. Logs: `artifacts/bike-bumper-height-full-unit.log`,

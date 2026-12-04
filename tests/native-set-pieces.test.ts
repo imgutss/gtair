@@ -39,7 +39,9 @@ test('CSetPieces::Update checks an eighth of the pieces each frame', () => {
  expect(s.update(3,world()).map(x=>x.piece)).toEqual([6,7]);
 });
 
-const scm='/Users/teo/Developer/web-gta-content/scripts/main.scm';
+// Optional local reference copy of the PC MAIN.SCM, for the set-piece census
+// below. Set GTAIR_MAIN_SCM to its path; without it the test skips.
+const scm=process.env.GTAIR_MAIN_SCM??'';
 test.skipIf(!existsSync(scm))('the INITIAL mission adds 209 set pieces', () => {
  const pieces=readInitialSetPieces(new Uint8Array(readFileSync(scm)));
  expect(pieces).toHaveLength(209);

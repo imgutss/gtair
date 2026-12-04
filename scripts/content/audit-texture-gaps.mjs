@@ -17,7 +17,7 @@ for(const region of audit.regions)for(const model of region.content??[]){
  const missing=model.notices.filter(n=>n.startsWith('Unbound textures: ')).flatMap(n=>n.slice(18).split(', '));
  if(missing.length)models.set(model.model,{model:model.model,dictionary:model.dictionary,missing});
 }
-const temp=await mkdtemp(join(tmpdir(),'web-gta-texture-gaps-'));
+const temp=await mkdtemp(join(tmpdir(),'gtair-texture-gaps-'));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 try{
  await writeFile(join(temp,'entry.ts'),['img','dff','txd','ide'].map(m=>`export * from ${JSON.stringify(resolve('src/assets',m+'.ts'))};`).join('\n'));

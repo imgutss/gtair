@@ -27,7 +27,7 @@ for(const name of supplemental.filter(name=>/\.(dff|txd|col)$/i.test(name))){
  const file=await openAsBlob(join(depot,'supplemental',name));Object.defineProperty(file,'name',{value:name});
  files.push({path:`depot/supplemental/${name}`,file});
 }
-const temp=await mkdtemp(join(tmpdir(),'web-gta-big-buildings-'));
+const temp=await mkdtemp(join(tmpdir(),'gtair-big-buildings-'));
 try{
  const modules={worldRegions:['WORLD_REGIONS'],worldFolder:['prepareWorldFolder'],scene:['readScene'],sceneCollision:['planSceneCollision']};
  await writeFile(join(temp,'entry.ts'),Object.entries(modules).map(([name,exports])=>`export {${exports.join(',')}} from ${JSON.stringify(resolve('src/assets',name+'.ts'))};`).join('\n'));

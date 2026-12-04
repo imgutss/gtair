@@ -71,10 +71,10 @@ endpoint identity, no repeated nodes and cost totals. Synthetic graphs cover
 cheaper indirect routes, equal-cost ties, zero-length cycles, closures, water,
 cross-area node identities, unavailable alternatives and bounded termination.
 All 718 unit tests across 154 files and the production build pass.
-Logs: `/tmp/web-gta-path-route-tests.log`,
-`/tmp/web-gta-path-route-audit.log`,
-`/tmp/web-gta-path-route-all-tests.log`,
-`/tmp/web-gta-path-route-final-build.log`.
+Logs: `/tmp/gtair-path-route-tests.log`,
+`/tmp/gtair-path-route-audit.log`,
+`/tmp/gtair-path-route-all-tests.log`,
+`/tmp/gtair-path-route-final-build.log`.
 
 This establishes selectable graph routes, not lane-center geometry, vehicle
 steering, legal spawn positions, streamed statewide gameplay or visual parity.
@@ -107,6 +107,6 @@ route through the loaded Grove street layout and extending into unloaded space.
 This is geometry inspection, not a claim of calibrated appearance parity.
 
 Ten focused unit tests, both path/route browser cases and production smoke pass.
-Logs: `/tmp/web-gta-route-preview-unit.log`,
-`/tmp/web-gta-route-preview-browser.log`,
-`/tmp/web-gta-route-preview-production.log`.
+Logs: `/tmp/gtair-route-preview-unit.log`,
+`/tmp/gtair-route-preview-browser.log`,
+`/tmp/gtair-route-preview-production.log`.

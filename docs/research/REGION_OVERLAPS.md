@@ -306,13 +306,13 @@ Validation: all 757 unit/native tests pass, four browser region-session/followin
 cases pass, and production build/smoke passes with no external runtime requests.
 The inspected following screenshot shows native CJ and textured ground in its
 small test selection; it does not establish statewide visual completeness.
-Logs: `/tmp/web-gta-texture-reuse-{unit,reference,browser,production}.log`.
+Logs: `/tmp/gtair-texture-reuse-{unit,reference,browser,production}.log`.
 
 
 Pixel-storage adoption verification: all 757 tests, the four following/region
 browser cases, type checking and production build/smoke pass. Existing native
 round-trip checks still retain 123 texture objects and dispose each original
-exactly once. Logs: `/tmp/web-gta-texture-storage-{unit,browser,production}.log`.
+exactly once. Logs: `/tmp/gtair-texture-storage-{unit,browser,production}.log`.
 No process-heap or GPU-memory reduction is claimed from reference-identity tests.
 
 Disposed native scene handles now clear their root's children, visual-owner list,
@@ -321,7 +321,7 @@ handle for diagnostics therefore no longer retains those scene trees/payloads
 through these references. Calls on the disposed handle remain inert and cannot
 dispose shared textures belonging to its replacement. All 757 tests, both browser
 region-replacement cases and production smoke checks pass; logs are under
-`/tmp/web-gta-scene-release-{unit,browser,production}.log`.
+`/tmp/gtair-scene-release-{unit,browser,production}.log`.
 
 ## Construction profile and native draw groups
 

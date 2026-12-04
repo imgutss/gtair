@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 import {build} from 'rolldown';
 const [input,output]=process.argv.slice(2);
 if(!input||!output)throw new Error('Usage: audit-ped.mjs /absolute/ped.ifp /absolute/report.json');
-const temporary=await mkdtemp(join(tmpdir(),'web-gta-ped-'));
+const temporary=await mkdtemp(join(tmpdir(),'gtair-ped-'));
 try{
  await build({input:resolve('src/assets/ifp.ts'),platform:'node',output:{file:join(temporary,'ifp.mjs'),format:'esm'}});
  const {readIfp}=await import(pathToFileURL(join(temporary,'ifp.mjs'))),bytes=await readFile(input),pack=readIfp(bytes);

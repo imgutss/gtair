@@ -30,13 +30,13 @@ These counts cover navigation records, not distinct roads or driveable routes.
 The source format supports signed widths even though this acquired dataset has
 no negative values. `scripts/content/audit-paths.mjs` now includes `laneLayout`
 in the depot's `path-content.json`. The full graph audit still reports zero
-unresolved references. Log: `/tmp/web-gta-path-lanes-audit.log`.
+unresolved references. Log: `/tmp/gtair-path-lanes-audit.log`.
 
 Tests exercise all encoded lane-count combinations in the first branch, signed
 width handling, the no-lane fallback, and the real archive's branch totals and
 ranges. Six tests across three files pass with the real content depot, and the
-production build passes. Logs: `/tmp/web-gta-path-lanes-tests.log` and
-`/tmp/web-gta-path-lanes-build.log`.
+production build passes. Logs: `/tmp/gtair-path-lanes-tests.log` and
+`/tmp/gtair-path-lanes-build.log`.
 
 ## Geometry still to establish
 
