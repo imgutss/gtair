@@ -24,6 +24,12 @@ const FONTS=['700 {px}px Unifraktur,Georgia,serif','700 {px}px Arial,Helvetica,s
 const WIDTH_RATIO=14/.6;
 type Resolve=(key:string,number1:number,number2:number)=>string;
 const rgba=(c:readonly number[])=>`rgba(${c[0]},${c[1]},${c[2]},${(c[3]/255).toFixed(3)})`;
+/** Whether the self-hosted Vazirmatn Arabic subset (the one Persian glyphs need)
+ * is loaded yet. The Pass redraws once this flips, so early subtitles drawn
+ * with the Tahoma fallback are re-rendered in Vazirmatn instead of staying
+ * stuck in the fallback. Checked with Persian text so the Arabic subset —
+ * not just the Latin one — is what counts. */
+const vazirmatnReady=()=>{try{return document.fonts?.check('700 20px Vazirmatn','چطوری')?1:0;}catch{return 0;}};
 class Pass{
  readonly canvas=document.createElement('canvas');
  private readonly context=this.canvas.getContext('2d');
@@ -32,7 +38,7 @@ class Pass{
  invalidate(){this.shown=undefined;}
  dispose(){this.canvas.remove();this.canvas.width=this.canvas.height=1;}
  draw(lines:readonly {line:ScmIntroTextLine;text:string}[],rectangles:readonly ScmIntroRectangle[],width:number,height:number,ratio:number,fonts?:NativeScriptFonts,sprites?:NativeScriptSprites,headers:readonly string[]=[]){
-  const signature=lines.length||rectangles.length?`${width}x${height}@${ratio}|${sprites?.revision??0}|${JSON.stringify(rectangles)}|${JSON.stringify(headers)}|${JSON.stringify(lines)}`:'';
+  const signature=lines.length||rectangles.length?`${width}x${height}@${ratio}|${sprites?.revision??0}|${JSON.stringify(rectangles)}|${JSON.stringify(headers)}|${JSON.stringify(lines)}|vaz:${vazirmatnReady()}`:'';
   if(signature===this.shown)return;
   this.shown=signature;this.canvas.hidden=!signature;
   const context=this.context;if(!signature||!context)return;
@@ -83,10 +89,11 @@ class Pass{
   context.save();
   context.font=`700 ${cell.toFixed(2)}px Vazirmatn, Tahoma, sans-serif`;
   context.textBaseline='top';context.direction='rtl';context.textAlign='center';
-  // GTAIR: a solid black edge like the game's native subtitles. The old soft
-  // shadow alone washed out against bright sky and thin fallback type.
-  context.lineJoin='round';context.lineWidth=Math.max(2,cell*0.14);context.strokeStyle='rgba(0,0,0,0.9)';
-  context.shadowColor='rgba(0,0,0,0.85)';context.shadowBlur=Math.max(2,cell*0.12);context.shadowOffsetY=Math.max(1,cell*0.05);
+  // GTAIR v2.6: the old thick black edge (0.14*cell) PLUS a drop shadow made
+  // Persian unreadable — the halo swallowed the letterforms, so "سویت" read
+  // as "اسموک". A thin clean edge only, no shadow: Vazirmatn is legible on
+  // its own, and the native subtitles have a thin edge, not a thick halo.
+  context.lineJoin='round';context.lineWidth=Math.max(1,cell*0.05);context.strokeStyle='rgba(0,0,0,0.8)';
   context.fillStyle=colour;
   const x=line.position.x*sx,y=line.position.y*sy,maxWidth=620*sx;
   const drawRow=(row:string,top:number)=>{context.strokeText(row,x,top);context.fillText(row,x,top);};

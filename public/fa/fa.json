@@ -200,6 +200,10 @@
   "INT2_14": "مغازه‌دار رو ترسوندی!"
  },
  "subtitlesByText": {
+  "(grunt)": "(خرخر)",
+  "(grunt?)": "(خرخر؟)",
+  "(Heavy breathing)": "(نفس‌نفس زدن)",
+  "(Phone ringing)": "(زنگ تلفن)",
   "Well, what've we got here?": "خب، اینجا چی داریم؟",
   "The officers will strip you of your weapons and take some of your cash as a bribe.": "مامورها اسلحه‌هات رو می‌گیرن و یه مقدار از پولت رو به‌عنوان رشوه برمی‌دارن.",
   "If your health reaches zero, you will pass out and you will be treated at the local medical center.": "اگه سلامتیت به صفر برسه، بیهوش می‌شی و تو مرکز درمانی محلی مداوات می‌شی.",

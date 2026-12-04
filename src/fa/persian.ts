@@ -386,9 +386,12 @@ export async function initPersian(): Promise<void> {
   addLanguageToggle();
   try {
     // Kick the self-hosted Vazirmatn off early so canvas subtitles use it
-    // from the first frame instead of the fallback font.
-    void document.fonts?.load('700 20px Vazirmatn');
-    void document.fonts?.load('400 16px Vazirmatn');
+    // from the first frame instead of the fallback font. The Persian sample
+    // text matters: without it the browser only fetches the Latin subset,
+    // and the Arabic subset (the one Persian glyphs need) loads lazily —
+    // after the first subtitles were already drawn in the Tahoma fallback.
+    void document.fonts?.load('700 20px Vazirmatn', 'چطوری');
+    void document.fonts?.load('400 16px Vazirmatn', 'چطوری');
   } catch {
     // No fonts API: the stylesheet still applies the font once it loads.
   }
