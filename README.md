@@ -2,167 +2,190 @@
 
 # GTAIR
 
-### سن آندریاس — به فارسی
+### Grand Theft Auto: San Andreas — in the browser, fully Persian
 
-*Grand Theft Auto: San Andreas, in the browser — fully Persian.*
+*🇮🇷 [فارسی](README.fa.md)*
 
 [![Play Now](https://img.shields.io/badge/▶_Play_Now-web--gta--fa.vercel.app-1DB954?style=for-the-badge)](https://web-gta-fa.vercel.app)
-[![Version](https://img.shields.io/badge/version-2.7-27AE60?style=flat-square)](https://github.com/imgutss/gtair/releases)
-[![Persian Dub](https://img.shields.io/badge/دوبله_فارسی-واقعی_انسانی-FF6B35?style=flat-square)](https://web-gta-fa.vercel.app)
-[![Persian Text](https://img.shields.io/badge/متن_فارسی-۸۷۲_ورودی-8E44AD?style=flat-square)](https://web-gta-fa.vercel.app)
-[![Font](https://img.shields.io/badge/فونت-وزیرمتن-2C3E50?style=flat-square)](https://web-gta-fa.vercel.app)
-[![License](https://img.shields.io/badge/پروژه-شخصی_غیرتجاری-95A5A6?style=flat-square)](https://github.com/imgutss/gtair)
+[![Version](https://img.shields.io/badge/version-2.9.3-27AE60?style=flat-square)](https://github.com/imgutss/gtair/releases)
+[![Persian Dub](https://img.shields.io/badge/Persian_Dub-Real_Human_Voices-FF6B35?style=flat-square)](https://web-gta-fa.vercel.app)
+[![Persian Text](https://img.shields.io/badge/Persian_Text-872_Entries-8E44AD?style=flat-square)](https://web-gta-fa.vercel.app)
+[![Font](https://img.shields.io/badge/Font-Vazirmatn-2C3E50?style=flat-square)](https://web-gta-fa.vercel.app)
+[![License](https://img.shields.io/badge/Project-Personal_Non--Commercial-95A5A6?style=flat-square)](https://github.com/imgutss/gtair)
 
-**[▶ بازی کن — web-gta-fa.vercel.app](https://web-gta-fa.vercel.app)**
+**[▶ Play now — web-gta-fa.vercel.app](https://web-gta-fa.vercel.app)**
 
-*بدون نصب، بدون دانلود، بدون ثبت‌نام. فقط باز کن و بازی کن — روی دسکتاپ و موبایل.*
+*No install, no download, no sign-up. Just open and play — on desktop and mobile.*
 
 </div>
 
 ---
 
-## درباره پروژه
+## About
 
-**GTAIR** نسخه فارسی بازی **Grand Theft Auto: San Andreas** است که کاملاً در مرورگر اجرا می‌شود — بدون نیاز به نصب یا دانلود بازی. این پروژه سه لایه فارسی‌سازی را روی موتور بازسازی مرورگری سوار کرده است: **دوبله فارسی واقعی**، **متن کامل فارسی** و **فونت وزیرمتن**.
+**GTAIR** is **Grand Theft Auto: San Andreas** running entirely in the browser — fully Persian, with no install or game download. Three layers of Persian localization sit on top of a browser recreation of the game: a **real human Persian dub**, **complete Persian text**, and the **Vazirmatn** font.
 
-هدف ساده است: سی‌جی از همان لحظه اول بازی فارسی حرف بزند، زیرنویس‌ها فارسی و خوانا باشند، و منو و رابط کاربری هم فارسی باشد — تا تجربه بازی برای یک بازیکن فارسی‌زبان کامل باشد.
+The goal is simple: CJ speaks Persian from the very first second, the subtitles are Persian and readable, and the menus and interface are Persian too — a complete experience for a Persian-speaking player.
 
 ---
 
-## ویژگی‌ها
+## Features
 
-### 🎙 دوبله فارسی واقعی
+### 🎙 Real Persian dub
 
-دوبله انسانی، نه ماشینی — از دوبله فارسی ۲۰۰۶ سن آندریاس:
+Human voices, not machine-generated — from the 2006 Persian dub of San Andreas:
 
-| مورد | تعداد |
+| What | Count |
 |---|---|
-| خط دیالوگ ماموریت‌ها | ۶٬۸۴۵ خط |
-| خط صدای عابرها (SPC) | ۵٬۴۳۵ خط |
-| کات‌سین اینترو (INTRO1A / 1B / 2A) | ۳ ترک کامل |
+| Mission dialogue lines | 6,845 lines |
+| Pedestrian voice lines (SPC) | 5,435 lines |
+| Intro cutscenes (INTRO1A / 1B / 2A) | 3 full tracks |
 
-- دوبله از همان لحظه اول بازی شروع می‌شود — سی‌جی و بقیه شخصیت‌ها فارسی حرف می‌زنند.
-- صدای عابرهای خیابان هم فارسی است؛ وقتی توی شهر راه می‌روی، مردم فارسی حرف می‌زنند.
-- کات‌سین‌های اینترو با صدای واقعی فارسی پخش می‌شوند.
+- The dub starts from the very first moment of the game — CJ and the other characters speak Persian.
+- Pedestrians on the street speak Persian too; walking through the city, people talk in Persian.
+- The intro cutscenes play with real Persian voices, and the subtitles are timed to the Persian audio.
 
-### 📝 متن کامل فارسی
+### 📝 Complete Persian text
 
-| مورد | تعداد |
+| What | Count |
 |---|---|
-| ورودی دیکشنری GXT (منو، راهنما، کنترل‌ها، دیالوگ‌ها) | ۸۷۲ ورودی |
-| ترجمه متنی (by-English) | ۱۲۶ ورودی |
-| اسم محله‌ها (Zone) | ۱۷۳ ورودی |
-| زیرنویس اینترو | ۱۹۴ خط |
+| GXT dictionary entries (menus, help, controls, dialogue) | 872 entries |
+| By-English-text translations | 126 entries |
+| Zone names | 173 entries |
+| Intro subtitles | 194 lines |
+| Touch-panel / map / pause-menu labels | 114 entries |
 
-- زیرنویس‌های اینترو به‌صورت ویژه ترجمه شده‌اند تا با دوبله واقعی هماهنگ باشند.
-- منو، راهنما، کنترل‌ها و اسم محله‌ها فارسی‌اند.
-- **FA / EN** — دکمه تغییر زبان بالای صفحه؛ فارسی پیش‌فرض است.
+- The intro subtitles are specially translated to match the real dub audio.
+- Menus, help, controls and zone names are all in Persian.
+- **FA / EN** — a language switch at the top of the page; Persian is the default.
 
-### 🔤 فونت وزیرمتن
+### 🔤 Vazirmatn font
 
-- **Vazirmatn Bold (700–900)** و **Regular (400)** — فونت پیش‌فرض کل بازی.
-- زیرنویس‌ها با سایز و وزن مناسب، حاشیه نازک و چیدمان راست‌به‌چپ رندر می‌شوند؛ حروف فارسی درست به هم می‌چسبند.
-- فونت به‌صورت self-hosted در پروژه است (CDN گوگل در ایران در دسترس نیست).
+- **Vazirmatn Bold (700–900)** and **Regular (400)** — the default font of the whole game.
+- Subtitles render with proper size and weight, a thin outline, and right-to-left layout; Persian letters join correctly.
+- The font is self-hosted in the project (Google's CDN is not reachable from Iran).
 
----
+### 🌇 Cinematic graphics
 
-## تازه‌ها — v2.7
-
-- **فونت و دیکشنری کامل** ادغام شد: وزیرمتن Bold/Regular به‌عنوان فونت پیش‌فرض، و دیکشنری کامل GXT (۸۷۲ ورودی) + اسم محله‌ها (۱۷۳ ورودی).
-- **رندر زیرنویس بازنویسی شد:** سایز تمیز از روی ارتفاع خط، وزن ۸۰۰، حاشیه از روی تنظیم خود بازی، پشتیبانی کامل از رنگ‌ها و چیدمان راست‌به‌چپ.
-- **اولویت ترجمه اینترو حفظ شد:** ترجمه‌های اینترو که با دوبله هماهنگ‌اند، بر دیکشنری عمومی ارجحیت دارند.
-- تست‌ها: **۱۸٬۹۰۰ تست** پاس شده.
-
-تاریخچه کامل تغییرات در [public/fa/README.md](public/fa/README.md) است.
+- **ACES filmic tone mapping** and a **physical sky** (sun, haze and clouds driven by the game's time of day).
+- Quality levels **Low / Medium / High / Ultra / Extreme** — Ultra and Extreme go beyond High with a brighter filmic exposure and farther draw distance; Extreme also renders at up to 2× resolution.
+- The selected quality level sticks; automatic quality only steps down on a phone that never chose a level.
 
 ---
 
-## شروع سریع
+## Screenshots
+
+Real gameplay on a phone — free roam and the Persian-dubbed intro cutscenes:
+
+| | |
+|---|---|
+| ![CJ's house on Grove Street at night](docs/screenshots/grove-street-night.jpg) | ![Intro cutscene close-up](docs/screenshots/cutscene-interior.jpg) |
+| *Grove Street at night — free roam, mission marker at CJ's door* | *Intro cutscene, interior close-up* |
+| ![Big Smoke with a baseball bat](docs/screenshots/big-smoke.jpg) | ![CJ with the police at sunset](docs/screenshots/tenpenny-sunset.jpg) |
+| *Big Smoke: "CJ, my friend! How are you?" — Persian subtitles* | *Tenpenny scene: "Welcome home, Carl." — Persian subtitles* |
+
+---
+
+## What's new — v2.9.3
+
+- **The repo is fully in its own name** — no mention of any other person or project anywhere (package, README, comments, docs, scripts).
+- **v2.9.2:** the graphics level you pick now sticks (it used to silently fall back to High), Ultra/Extreme visibly differ from High, and the cutscene picture now follows the Persian audio clock, so voices, subtitles and picture stay in sync.
+- **v2.9.1:** intro-cutscene subtitles re-timed to the Persian dub (48 of 52 cues) and anchored to the audio clock — no more lingering or lagging lines.
+- **v2.9:** the remaining English UI is Persian (touch panel, map, pause menu, Skip), mission-dialogue subtitles end with the Persian voice, and Ultra + Extreme graphics levels were added.
+- Tests: **18,933 passed**.
+
+The full changelog is in [public/fa/README.md](public/fa/README.md).
+
+---
+
+## Quick start
 
 ```
 https://web-gta-fa.vercel.app
 ```
 
-1. لینک بالا را باز کن.
-2. روی **بازی جدید** یا **Explore San Andreas** بزن.
-3. بازی کن.
+1. Open the link above.
+2. Press **New Game** or **Explore San Andreas**.
+3. Play.
 
-> نکته: در اولین بازدید، بسته شروع (حدود ۱۱ مگابایت) دانلود می‌شود؛ دفعات بعد از حافظه مرورگر خوانده می‌شود.
+> Note: on the first visit, the starter pack (about 11 MB) downloads; later visits read it from the browser cache.
 
 ---
 
-## کنترل‌ها
+## Controls
 
-| کلید | کار | کلید | کار |
+| Key | Action | Key | Action |
 |---|---|---|---|
-| **W A S D** | حرکت | **F** | سوار / پیاده شدن |
-| **Shift** | دویدن | **E / Q** | عوض کردن اسلحه |
-| **Space** | پرش / ترمز دستی | **R** | خشاب‌گذاری / حمله |
-| **C** | خم شدن | **M** | نقشه کامل |
-| **V** | فاصله دوربین | **Esc** | توقف / منو |
+| **W A S D** | Move | **F** | Enter / exit vehicle |
+| **Shift** | Sprint | **E / Q** | Change weapon |
+| **Space** | Jump / handbrake | **R** | Reload / attack |
+| **C** | Crouch | **M** | Full map |
+| **V** | Camera distance | **Esc** | Pause / menu |
 
-📱 **موبایل:** دکمه‌های لمسی روی صفحه ظاهر می‌شوند؛ با انگشت چپ حرکت و با انگشت راست دوربین را بچرخان.
+📱 **Mobile:** touch buttons appear on screen; move with the left thumb and rotate the camera with the right.
 
 ---
 
-## فناوری‌ها
+## Tech stack
 
-| لایه | فناوری |
+| Layer | Technology |
 |---|---|
-| موتور بازی | WebGL + WebAssembly (فیزیک) |
-| زبان | TypeScript + Vite |
-| رندر زیرنویس فارسی | Canvas + Vazirmatn (RTL) |
-| دوبله و صدا | MP3 (دوبله واقعی) + Web Audio |
-| استقرار | Vercel (auto-deploy از `main`) |
-| تست | Vitest — ۱۸٬۹۰۰ تست |
+| Game engine | WebGL + WebAssembly (physics) |
+| Language | TypeScript + Vite |
+| Persian subtitle rendering | Canvas + Vazirmatn (RTL) |
+| Dub and audio | MP3 (real dub) + Web Audio |
+| Deployment | Vercel (auto-deploy from `main`) |
+| Tests | Vitest — 18,933 tests |
 
 ---
 
-## ساختار پروژه
+## Project structure
 
 ```
 gtair/
 ├── public/
-│   ├── fa/                 # دیکشنری و دوبله فارسی (fa.json, dub.json, spc.json, audio/)
-│   ├── fonts/              # وزیرمتن Bold/Regular + Unifraktur
-│   └── play/               # داده‌های بازی (world, audio, streams)
+│   ├── fa/                 # Persian dictionary and dub (fa.json, dub.json, spc.json, audio/)
+│   ├── fonts/              # Vazirmatn Bold/Regular + Unifraktur
+│   └── play/               # Game data (world, audio, streams)
+├── docs/
+│   └── screenshots/        # Game showcase screenshots
 ├── src/
-│   ├── fa/                 # لایه فارسی (persian.ts — دیکشنری، دوبله، زبان)
-│   ├── ui/                 # رندر زیرنویس و HUD
-│   ├── engine/             # موتور بازی و اسکریپت
-│   └── assets/             # GXT، مدل‌ها، بافت‌ها
-├── scripts/                # ابزار ساخت دیکشنری و دوبله
-└── tests/                  # تست‌ها (Vitest)
+│   ├── fa/                 # Persian layer (persian.ts — dictionary, dub, language)
+│   ├── ui/                 # Subtitle and HUD rendering
+│   ├── engine/             # Game engine and scripting
+│   └── assets/             # GXT, models, textures
+├── scripts/                # Dictionary and dub build tools
+└── tests/                  # Tests (Vitest)
 ```
 
 ---
 
-## توسعه
+## Development
 
 ```sh
-npm install        # نصب وابستگی‌ها
-npm run dev        # سرور توسعه
-npm run build      # ساخت نسخه نهایی
-npm test           # اجرای تست‌ها
+npm install        # install dependencies
+npm run dev        # development server
+npm run build      # production build
+npm test           # run the tests
 ```
 
-- هر push به شاخه `main` به‌صورت خودکار روی Vercel دیپلوی می‌شود.
-- دیکشنری فارسی در `public/fa/fa.json` است؛ دوبله در `public/fa/audio/` و `public/fa/dub.json`.
-- جزئیات فارسی‌سازی (دیکشنری، دوبله، محدودیت‌ها) در [public/fa/README.md](public/fa/README.md).
+- Every push to `main` deploys automatically to Vercel.
+- The Persian dictionary is in `public/fa/fa.json`; the dub is in `public/fa/audio/` and `public/fa/dub.json`.
+- Persian-localization details (dictionary, dub, limitations) are in [public/fa/README.md](public/fa/README.md).
 
 ---
 
-## مشارکت
+## Contributing
 
-اگر ترجمه‌ای اشتباه است، خطی جا افتاده، یا پیشنهادی برای بهتر شدن داری، Issue باز کن یا Pull Request بفرست. برای ترجمه‌های جدید، لطفاً متن انگلیسی اصلی و ترجمه فارسی پیشنهادی را کنار هم بنویس.
+If a translation is wrong, a line is missing, or you have a suggestion, open an Issue or send a Pull Request. For new translations, please write the original English text next to your suggested Persian translation.
 
 ---
 
-## اعتبار
+## Credits
 
-- **پروژه:** [GTAIR](https://github.com/imgutss/gtair) — توسعه‌یافته توسط imgutss
-- **دوبله و متن فارسی:** دوبله فارسی ۲۰۰۶ سن آندریاس
-- **فونت:** وزیرمتن (Vazirmatn)
-- **استقرار:** [Vercel](https://vercel.com)
+- **Project:** [GTAIR](https://github.com/imgutss/gtair) — developed by imgutss
+- **Persian dub and text:** the 2006 Persian dub of San Andreas
+- **Font:** Vazirmatn
+- **Hosting:** [Vercel](https://vercel.com)
 
-> پروژه‌ای شخصی و غیرتجاری برای یادگیری و لذت بردن. Grand Theft Auto: San Andreas متعلق به Rockstar Games است؛ تمام دارایی‌های بازی متعلق به آن‌هاست.
+> A personal, non-commercial project for learning and enjoyment. Grand Theft Auto: San Andreas belongs to Rockstar Games; all game assets belong to them.
