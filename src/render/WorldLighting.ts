@@ -13,6 +13,7 @@ import { SunCoronas } from './SunCoronas';
 import {LocalSunTexture} from './LocalSunTexture';
 import {TexturedSun} from './TexturedSun';
 import { NativeSky } from './NativeSky';
+import { PhysicalSky } from './PhysicalSky';
 import { NativeStreak } from './NativeStreak';
 import { NativeStars } from './NativeStars';
 import { NativeLowClouds } from './NativeLowClouds';
@@ -22,6 +23,15 @@ export class WorldLighting {
   private sunUniforms = {coreDirection:{value:new THREE.Vector3()},coronaDirection:{value:new THREE.Vector3()},sunCore:{value:new THREE.Color()},sunCorona:{value:new THREE.Color()},coreVisible:{value:0},coronaVisible:{value:0}};
   private cameraWorldPosition = new THREE.Vector3();
   private nativeSky: NativeSky;
+  /** The Preetham physical sky, shown only at high graphics quality; the native timecycle sky
+   * bands are the fallback below it (see setSkyMode). */
+  private physicalSky: PhysicalSky;
+  private skyMode: 'native' | 'physical' = 'native';
+  /** Which sky draws: 'native' is the timecycle-colour bands (the authentic SA sky, cheap),
+   * 'physical' is the scattering sky (real sun path and haze, dearer). Applied on the next
+   * update, so a change mid-frame never shows half of each. */
+  setSkyMode(mode: 'native' | 'physical') { this.skyMode = mode; }
+  get skyModeNow() { return this.skyMode; }
   private nativeStars: NativeStars;
   private nativeMoon: NativeMoon;
   private lowClouds: NativeLowClouds;
@@ -82,6 +92,7 @@ export class WorldLighting {
     installNativeFogCurve();
     scene.background = new THREE.Color(); scene.fog = this.authoredFog;
     this.nativeSky = new NativeSky(scene,this.sunUniforms);
+    this.physicalSky = new PhysicalSky(scene);
     this.nativeStars = new NativeStars(scene);
     this.nativeMoon = new NativeMoon(scene);
     this.lowClouds = new NativeLowClouds(scene);
@@ -120,9 +131,18 @@ export class WorldLighting {
     const far=fog?.end??this.originalFar.get(camera)!;
     if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
     camera.updateWorldMatrix(true, false);
-    this.nativeSky.update(camera,native?.skyColors,minutes,{
-      foggyness:native?.skyFoggyness??this.skyWeather.foggyness,underwaterness:this.skyWeather.underwaterness,
-    });
+    if (this.skyMode === 'physical') {
+      this.nativeSky.mesh.visible = false;
+      this.physicalSky.update(camera, minutes, {
+        foggyness: native?.skyFoggyness ?? this.skyWeather.foggyness,
+        cloudCoverage: this.skyWeather.cloudCoverage,
+      }, this.skyTimeMs);
+    } else {
+      this.physicalSky.hide();
+      this.nativeSky.update(camera,native?.skyColors,minutes,{
+        foggyness:native?.skyFoggyness??this.skyWeather.foggyness,underwaterness:this.skyWeather.underwaterness,
+      });
+    }
     this.nativeStars.update(camera,minutes,!!native&&this.area===0,this.sunTexture.texture,sourceFov,advanceSun);
     // CClouds::Render: the moon's colour balance is max(Foggyness, CloudCoverage).
     this.nativeMoon.update(camera,minutes,!!native&&this.area===0,this.sunTexture.extraTexture('coronamoon'),sourceFov,Math.max(native?.skyFoggyness??this.skyWeather.foggyness,this.skyWeather.cloudCoverage));
@@ -161,6 +181,7 @@ export class WorldLighting {
   }
   dispose() {
     this.nativeSky.dispose();
+    this.physicalSky.dispose();
     this.nativeStars.dispose();this.nativeMoon.dispose();
     this.lowClouds.dispose();
     this.streak.dispose();

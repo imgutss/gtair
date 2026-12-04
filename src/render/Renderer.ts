@@ -6,6 +6,7 @@ import { ProgramWarmer } from './programWarmer';
 import { setCompressedTextureSupport } from '../assets/nativeTexture';
 import {nativeContactBrightness,nativeContactLightMultiplier} from '../simulation/nativeContactLighting';
 import {applyWindowedCameraProjection, GAME_CAMERA_FOV} from './cameraProjection';
+import { GRAPHICS_SETTINGS, type GraphicsLevel } from './graphicsQuality';
 import { NativeCharacter, type CharacterSource } from './NativeCharacter';
 import {NativeCharacterShadow,type ShadowReceiverQuery} from './NativeCharacterShadow';
 import * as THREE from 'three';
@@ -164,6 +165,18 @@ export class GameRenderer {
   setPixelRatio(ratio: number) {
     if (this.renderer.getPixelRatio() === ratio) return;
     this.renderer.setPixelRatio(ratio); this.resize();
+  }
+  /** The heavy natural-graphics pass, from the port's Visual Effects: ACES filmic tone mapping
+   * with a tuned exposure (the single biggest natural-looking win — highlights stop clipping
+   * and the light turns filmic instead of flat) and, at high, the physical scattering sky in
+   * place of the native timecycle bands. Low keeps the original unmapped picture. Changing
+   * toneMapping re-keys three's program cache, so the materials recompile on the next frame;
+   * callers (main's applyVisualEffects) run this when the settings change and once at start. */
+  setGraphicsQuality(level: GraphicsLevel) {
+    const settings = GRAPHICS_SETTINGS[level];
+    this.renderer.toneMapping = settings.toneMapping === 'aces' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    this.renderer.toneMappingExposure = settings.exposure;
+    this.lighting.setSkyMode(settings.physicalSky ? 'physical' : 'native');
   }
   /** The size resize() last gave the renderer (CSS pixels), which a change of field of view projects with. */
   private readonly drawSize = new THREE.Vector2();
