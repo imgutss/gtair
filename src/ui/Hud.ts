@@ -5,6 +5,7 @@ import { NativeHudNames } from './nativeHudNames';
 import type { DrawnHudBigMessages } from './nativeHudBigMessages';
 import {elementSize} from './elementSize';
 import type { Simulation } from '../simulation/Simulation';
+import {isPersianDubEnabled,isPersianEnabled,setPersianDubEnabled,setPersianEnabled} from '../fa/persian';
 
 /** How far a box (a script menu) moves to stand clear of another (a touch screen's pause button) by `margin`: right if
  * it then fits across the screen, else down if it fits, else not at all. */
@@ -168,6 +169,33 @@ export class Hud {
     this.button('audio').onclick = () => toggle('audio');
     this.button('display').onclick = () => toggle('display');
     this.button('controls').onclick = () => toggle('controls');
+
+    /* Persian menu header (as web-gta-persian's): a language chip and a dubbing
+     * chip under the location line. The language chip reloads the game (the
+     * dictionary is applied once at boot); the dubbing chip is live and only
+     * switches which audio the mission dialogue uses. */
+    const langBar=document.createElement('div');
+    langBar.className='persian-quick-bar';
+    langBar.innerHTML='<button type="button" class="lang-chip" id="quick-lang-toggle"></button><button type="button" class="lang-chip" id="quick-dub-toggle"></button>';
+    this.element.querySelector('.menu-location')!.after(langBar);
+    const quickLang=langBar.querySelector<HTMLButtonElement>('#quick-lang-toggle')!;
+    const quickDub=langBar.querySelector<HTMLButtonElement>('#quick-dub-toggle')!;
+    const paintMenuLocale=()=>{
+      const fa=isPersianEnabled(),dub=isPersianDubEnabled();
+      quickLang.textContent=fa?'زبان: فارسی':'Language: English';
+      quickDub.textContent=fa?(dub?'دوبله فارسی: روشن':'دوبله فارسی: خاموش'):(dub?'Persian dub: on':'Persian dub: off');
+      quickLang.classList.toggle('active',fa);
+      quickDub.classList.toggle('active',fa&&dub);
+      if(!fa)return;
+      // The three menu lines the dictionary flattens to the same «سن آندریاس»:
+      // give them their own text, as the Persian build's menu shows.
+      this.element.querySelector('.setting')!.textContent='جی‌تی‌ای: سن آندریاس · نسخه فارسی';
+      this.element.querySelector('.menu h1')!.textContent='سن آندریاس';
+      this.element.querySelector('.menu-location')!.textContent='گروو استریت · لوس سانتوس';
+    };
+    quickLang.onclick=()=>setPersianEnabled(!isPersianEnabled());
+    quickDub.onclick=()=>{setPersianDubEnabled(!isPersianDubEnabled());paintMenuLocale();};
+    paintMenuLocale();
   }
   bindAudio(settings: AudioSettings, update: (settings: AudioSettings) => void) {
     const values = { ...settings };

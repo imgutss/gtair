@@ -334,3 +334,92 @@ kbd{font:inherit}
    taller than that screen is wide: its words go by the 640-wide screen the width fits (448/640 of it), as a
    letterboxed screen would, not by the height that would make an area's name half the screen across. */
 @media(orientation:portrait){.touch{--hud-h:70vw}}
+
+/* ---------------------------------------------------------------------------
+ * Persian subtitles & Persian typography — the same rules web-gta-persian
+ * ships, gated on html[lang=fa] (initPersian() sets that on <html>).
+ *
+ * 1. Cursive Persian/Arabic shaping (HarfBuzz) needs letter-spacing:0 and no
+ *    -webkit-text-stroke: sub-pixel letter-spacing splits joined letters with
+ *    1px seams and text-stroke draws black outlines through the cursive joins.
+ * 2. Anything that shows game text gets Vazirmatn + right-to-left, so Persian
+ *    is laid out by the browser instead of the native bitmap font (which has
+ *    no Persian glyphs).
+ * 3. Subtitles are positioned for widescreen scenes (inside the bottom black
+ *    letterbox bar) and for touch screens (clear of the sticks/buttons).
+ * ------------------------------------------------------------------------- */
+html[lang=fa],html[lang=fa] *{
+  letter-spacing:0!important;
+  -webkit-text-stroke:0 transparent!important;
+  text-stroke:0 transparent!important;
+  font-kerning:normal;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1;
+  font-synthesis:none;
+}
+/* HUD numerals keep their original tracking: they are Latin digits. */
+html[lang=fa] .game-time{letter-spacing:2px!important}
+html[lang=fa] .cash{letter-spacing:1px!important}
+html[lang=fa] .wanted-stars{letter-spacing:3px!important}
+
+html[lang=fa] :is(.menu,.arsenal,.world-map-panel .map-toolbar,.world-map-panel .map-status,.help-box,.stat-update,.prompt,.garage-message,.onboarding,.brief-panel,.touch-controls,.touch-rotate){
+  direction:rtl;
+  font-family:Vazirmatn,Tahoma,Arial,sans-serif;
+}
+html[lang=fa] .touch-button{
+  font-family:Vazirmatn,Tahoma,system-ui,sans-serif;
+  letter-spacing:0!important;
+}
+html[lang=fa] .menu{text-align:right}
+/* Faux-bold outline is wrong for Persian: a soft shadow + GTA's hard drop keep
+ * the letterforms intact and the subtitle readable over any background. */
+html[lang=fa] :is(.menu h1,.menu-location,.location,.vehicle-name,.radio-name,.white-middle-message,.big-message b,.hud-big,.mission-title,.script-menu-title,.script-menu-text,.trip-skip span,.garage-message,.mission-timers){
+  font-family:Vazirmatn,Tahoma,Arial,sans-serif;
+  letter-spacing:0!important;
+  -webkit-text-stroke:0 transparent!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 2px #000,2px 2px 0 #000;
+}
+html[lang=fa] .menu .setting{letter-spacing:0!important;font-size:13px;text-transform:none}
+html[lang=fa] .menu button{text-align:right}
+html[lang=fa] .arsenal button,html[lang=fa] .arsenal-grid button{text-align:right;font-family:Vazirmatn,Tahoma,sans-serif}
+html[lang=fa] :is(.prompt,.help-box,.garage-message,.big-message,.hud-big,.white-middle-message,.location,.vehicle-name,.script-menu-title,.script-menu-text){
+  direction:rtl;
+  unicode-bidi:plaintext;
+  line-height:1.48;
+}
+/* The dialogue subtitle itself. */
+html[lang=fa] .prompt{
+  font-family:Vazirmatn,Tahoma,Arial,sans-serif;
+  font-weight:700;
+  word-spacing:0;
+  text-shadow:0 2px 5px rgba(0,0,0,.96),0 1px 2px #000,0 0 3px rgba(0,0,0,.92);
+}
+/* Widescreen cutscenes and scripted camera scenes: the picture is letterboxed
+ * (~18.1% bars), so the subtitle sits inside the bottom black bar instead of
+ * floating at bottom:28% across characters' faces on a phone. */
+body.widescreen .prompt,
+.touch body.widescreen .prompt{
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  bottom:calc(3.8 * var(--screen-h) / 100)!important;
+  width:max-content!important;
+  max-width:min(720px,88vw)!important;
+  font-size:clamp(14px,calc(4.4 * var(--screen-h) / 100),19px)!important;
+  line-height:1.48!important;
+}
+/* Gameplay subtitles on a touch screen: near the bottom, between the left
+ * stick and the right action cluster. */
+.touch body:not(.widescreen) .prompt{
+  bottom:calc(8.5 * var(--screen-h) / 100);
+  font-size:clamp(13.5px,calc(4.2 * var(--screen-h) / 100),17px);
+}
+
+/* Persian menu header: the language and dubbing chips (src/ui/Hud.ts). */
+.persian-quick-bar{display:flex;flex-wrap:wrap;gap:8px;margin:-20px 0 24px}
+.menu button.lang-chip{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(36,49,41,.85);border:1px solid rgba(192,211,148,.45);color:#dce4cb;text-shadow:none;transition:background .15s,border-color .15s}
+.menu button.lang-chip.active{background:rgba(82,118,64,.92);border-color:#c6df9b;color:#fff}
+@media(max-height:420px){.persian-quick-bar{margin:4px 0 10px}}
+html[lang=fa] .persian-quick-bar{direction:rtl}
+/* A right-to-left menu: the panel and its shadow flip to the right edge, so the
+ * text column is not stranded on the far left of a mirrored layout. */
+html[lang=fa] .menu-backdrop{background:linear-gradient(270deg,rgba(10,21,19,.9),rgba(14,25,21,.58) 44%,rgba(22,30,21,.1) 78%)}
+html[lang=fa] .menu{padding:8px 0 8px 12px}

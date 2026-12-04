@@ -30,7 +30,7 @@ const rgba=(c:readonly number[])=>`rgba(${c[0]},${c[1]},${c[2]},${(c[3]/255).toF
  * with the Tahoma fallback are re-rendered in Vazirmatn instead of staying
  * stuck in the fallback. Checked with Persian text so the Arabic subset —
  * not just the Latin one — is what counts. */
-const vazirmatnReady=()=>{try{return document.fonts?.check('700 20px Vazirmatn','چطوری')?1:0;}catch{return 0;}};
+const vazirmatnReady=()=>{try{return document.fonts?.check('700 20px Vazirmatn','چطوری')&&document.fonts?.check('800 20px Vazirmatn','چطوری')?1:0;}catch{return 0;}};
 /* GTAIR v2.7 — Persian script-text renderer, ported from web-gta-persian's
  * drawPersianScriptText (src/i18n/persian.ts). It preserves cursive Persian
  * shaping, the GTA HUD colour tags (~b~ ~y~ ~r~ ~g~ ~s~), and the game's own
@@ -96,21 +96,83 @@ function wrapRuns(ctx:CanvasRenderingContext2D,runs:readonly TextRun[],maxWidthP
  if(current.length)rows.push(mergeWords(current));
  return rows;
 }
+const rgbOpaque=(c:readonly number[])=>`rgb(${c[0]},${c[1]},${c[2]})`;
+/* A connected cursive Persian run cannot be outlined with strokeText(): the
+ * stroke follows each glyph's own contour, so every cursive join gets a black
+ * vertical seam — very visible while an intro card fades (alpha < 255). Instead
+ * the run is composited on a scratch canvas as an opaque multi-angle halo
+ * silhouette plus an opaque foreground, then blitted once with globalAlpha set
+ * to the run's alpha. Same technique as web-gta-persian's drawStyledRun. */
+let scratchCanvas:HTMLCanvasElement|undefined;
+let scratchCtx:CanvasRenderingContext2D|null|undefined;
+const HALO_ANGLES:readonly [number,number][]=Array.from({length:12},(_,i)=>{const a=(i*Math.PI*2)/12;return [Math.cos(a),Math.sin(a)] as [number,number];});
 function drawStyledRun(context:CanvasRenderingContext2D,str:string,x:number,y:number,colour:readonly number[],line:ScmIntroTextLine,sx:number,sy:number){
+ const alpha=Math.max(0,Math.min(1,(colour[3]??255)/255));
+ if(alpha<=.002||!str)return;
  // The game's own edge OR its drop shadow — never both (v2.6's lesson: the
  // double halo swallowed the letterforms). The edge width comes from the
  // line's textEdge, not a fixed fraction of the cell.
- if(line.textEdge>0){
-  context.lineJoin='round';context.miterLimit=2;
-  context.lineWidth=Math.max(2.2,line.textEdge*1.9*Math.min(sx,sy));
-  context.strokeStyle=rgba(line.dropShadowColour);
-  context.strokeText(str,x,y);
- }else if(line.dropShadow>0){
-  context.fillStyle=rgba(line.dropShadowColour);
-  context.fillText(str,x+line.dropShadow*sx,y+line.dropShadow*sy);
+ const edgeRadius=line.textEdge>0?Math.max(1.6,line.textEdge*1.15*Math.min(sx,sy)):0;
+ const shadowDx=line.dropShadow>0?line.dropShadow*sx:0;
+ const shadowDy=line.dropShadow>0?line.dropShadow*sy:0;
+ if(typeof document!=='undefined'&&context.canvas){
+  scratchCanvas??=document.createElement('canvas');
+  scratchCtx??=scratchCanvas.getContext('2d');
  }
- context.fillStyle=rgba(colour);
+ const metrics=context.measureText(str);
+ const measuredW=Math.ceil(Math.max(metrics.width,16));
+ const pad=Math.ceil(Math.max(edgeRadius,Math.abs(shadowDx),Math.abs(shadowDy))+10);
+ const fontMatch=/(\d+(?:\.\d+)?)px/.exec(context.font);
+ const fontPx=fontMatch?parseFloat(fontMatch[1]):24;
+ const boxW=measuredW+pad*2+16;
+ const boxH=Math.ceil(fontPx*1.9)+pad*2;
+ if(scratchCanvas&&scratchCtx&&boxW>0&&boxH>0){
+  if(scratchCanvas.width<boxW)scratchCanvas.width=Math.max(boxW,512);
+  if(scratchCanvas.height<boxH)scratchCanvas.height=Math.max(boxH,128);
+  const scratch=scratchCtx;
+  scratch.clearRect(0,0,boxW,boxH);
+  scratch.font=context.font;
+  scratch.textBaseline='top';
+  scratch.textAlign=context.textAlign;
+  if('direction' in scratch)scratch.direction='rtl';
+  if('letterSpacing' in scratch)(scratch as CanvasRenderingContext2D&{letterSpacing?:string}).letterSpacing='0px';
+  const align=context.textAlign;
+  const localX=align==='center'?boxW/2:align==='right'?boxW-pad:pad;
+  const localY=pad;
+  const destX=align==='center'?x-boxW/2:align==='right'?x-(boxW-pad):x-pad;
+  const destY=y-pad;
+  if(edgeRadius>0){
+   scratch.fillStyle=rgbOpaque(line.dropShadowColour);
+   const inner=edgeRadius*.55;
+   for(const [cx,cy] of HALO_ANGLES){
+    scratch.fillText(str,localX+cx*edgeRadius,localY+cy*edgeRadius);
+    if(edgeRadius>=2.4)scratch.fillText(str,localX+cx*inner,localY+cy*inner);
+   }
+  }else if(line.dropShadow>0){
+   scratch.fillStyle=rgbOpaque(line.dropShadowColour);
+   scratch.fillText(str,localX+shadowDx,localY+shadowDy);
+  }
+  scratch.fillStyle=rgbOpaque(colour);
+  scratch.fillText(str,localX,localY);
+  const prevAlpha=context.globalAlpha;
+  context.globalAlpha=prevAlpha*alpha;
+  context.drawImage(scratchCanvas,0,0,boxW,boxH,destX,destY,boxW,boxH);
+  context.globalAlpha=prevAlpha;
+  return;
+ }
+ // No DOM scratch canvas (test doubles): fill the halo directly.
+ const prevAlpha=context.globalAlpha;
+ context.globalAlpha=prevAlpha*alpha;
+ if(edgeRadius>0){
+  context.fillStyle=rgbOpaque(line.dropShadowColour);
+  for(const [cx,cy] of HALO_ANGLES)context.fillText(str,x+cx*edgeRadius,y+cy*edgeRadius);
+ }else if(line.dropShadow>0){
+  context.fillStyle=rgbOpaque(line.dropShadowColour);
+  context.fillText(str,x+shadowDx,y+shadowDy);
+ }
+ context.fillStyle=rgbOpaque(colour);
  context.fillText(str,x,y);
+ context.globalAlpha=prevAlpha;
 }
 class Pass{
  readonly canvas=document.createElement('canvas');
@@ -175,6 +237,7 @@ class Pass{
   context.font=`${weight} ${fontPx.toFixed(2)}px Vazirmatn, Tahoma, Arial, sans-serif`;
   context.textBaseline='top';
   if('direction' in context)context.direction='rtl';
+  if('letterSpacing' in context)(context as CanvasRenderingContext2D&{letterSpacing?:string}).letterSpacing='0px';
   const maxDesignWidth=line.centred?(line.centreSize>0?line.centreSize:560):line.rightJustify?Math.max(160,line.position.x-24):Math.max(160,(line.wrapX>line.position.x?line.wrapX:608)-line.position.x);
   const maxWidthPx=Math.max(120,maxDesignWidth*sx);
   const paragraphs=parsePersianParagraphs(text,line.colour);

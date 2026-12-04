@@ -76,12 +76,31 @@ export function getDictionary(): FaDictionary | undefined {
   return dictionary;
 }
 const LANG_KEY = 'gtair-lang';
+/** On/off for the Persian dub, separate from the language: a player may want
+ * Persian text with the original English voices (or the reverse dub check).
+ * The menu's dub chip writes this; playPersianDubForSample honours it. */
+const DUB_KEY = 'gtair-dub';
 export function isPersianEnabled(): boolean {
   try {
     return (localStorage.getItem(LANG_KEY) ?? 'fa') !== 'en';
   } catch {
     return true;
   }
+}
+export function isPersianDubEnabled(): boolean {
+  try {
+    return (localStorage.getItem(DUB_KEY) ?? 'on') !== 'off';
+  } catch {
+    return true;
+  }
+}
+export function setPersianDubEnabled(on: boolean): void {
+  try {
+    localStorage.setItem(DUB_KEY, on ? 'on' : 'off');
+  } catch {
+    /* Storage unavailable: the chip still toggles for this session's label. */
+  }
+  if (!on) stopPersianDub();
 }
 export function setPersianEnabled(on: boolean): void {
   try {
@@ -160,7 +179,7 @@ function storeDub(sample: number, audio: HTMLAudioElement): void {
  * tests/SSR, or for samples with no dub). The player is kept so play is
  * instant when the script reaches the line. */
 export function prefetchPersianDubForSample(sample: number): void {
-  if (!isPersianEnabled() || dubCache.has(sample)) return;
+  if (!isPersianEnabled() || !isPersianDubEnabled() || dubCache.has(sample)) return;
   const entry = dubEntryForSample(sample);
   if (!entry) return;
   try {
@@ -216,6 +235,10 @@ function logDub(msg: string): void {
 export function playPersianDubForSample(sample: number, onError?: () => void): boolean {
   if (!isPersianEnabled()) {
     logDub(`sample ${sample}: lang EN, dub skipped`);
+    return false;
+  }
+  if (!isPersianDubEnabled()) {
+    logDub(`sample ${sample}: dub chip off, English sample plays`);
     return false;
   }
   const entry = dubEntryForSample(sample);
@@ -348,8 +371,12 @@ function translateStaticLabels(): void {
     if (hit && node.parentElement?.children.length === 0) node.textContent = hit;
   }
 }
+/** Fallback only: the menu's language chip (src/ui/Hud.ts) is the intended
+ * switch. This floating button appears when the HUD's menu is not on the page
+ * (unit tests, an embedded build), so the language can still be changed. */
 function addLanguageToggle(): void {
   if (document.getElementById('gtair-lang-toggle')) return;
+  if (document.querySelector('.menu .persian-quick-bar')) return;
   const button = document.createElement('button');
   button.id = 'gtair-lang-toggle';
   button.type = 'button';
@@ -368,6 +395,14 @@ function addLanguageToggle(): void {
 }
 /** Start the Persian layer: dictionary + dub manifest, static labels, toggle. */
 export async function initPersian(): Promise<void> {
+  // The Persian subtitle + typography rules in src/style.css are gated on
+  // html[lang=fa] (same gate web-gta-persian uses), so the document has to say
+  // it is Persian before the first subtitle is laid out.
+  try {
+    document.documentElement.lang = isPersianEnabled() ? 'fa' : 'en';
+  } catch {
+    /* No document (tests): the stylesheet simply stays unapplied. */
+  }
   // The ped-voice manifest loads in the background and never holds up the
   // dictionary: ped lines appear when it lands, minutes into free roam.
   void loadJson<SpcManifest>(`${base()}fa/spc.json`).then((spc) => {
@@ -410,6 +445,7 @@ export async function initPersian(): Promise<void> {
     // and the Arabic subset (the one Persian glyphs need) loads lazily —
     // after the first subtitles were already drawn in the Tahoma fallback.
     void document.fonts?.load('700 20px Vazirmatn', 'چطوری');
+    void document.fonts?.load('800 20px Vazirmatn', 'چطوری');
     void document.fonts?.load('400 16px Vazirmatn', 'چطوری');
   } catch {
     // No fonts API: the stylesheet still applies the font once it loads.

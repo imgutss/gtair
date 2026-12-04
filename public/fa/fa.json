@@ -387,7 +387,9 @@
   "Boats": "قایق‌ها",
   "Jetpack": "جت‌پک",
   "Aircraft": "هواپیما",
-  "Camera": "دوربین"
+  "Camera": "دوربین",
+  "Off": "خاموش",
+  "On": "روشن"
  },
  "controlsParagraphs": {
   "On foot W A S D · Move Shift · Sprint Space · Jump C · Crouch / Stand R · Reload Ctrl · Fire / Use Right mouse · Aim Left mouse while aiming · Fire Wheel · Switch weapon ` · Arsenal": "پیاده: W A S D حرکت، Shift دویدن، Space پرش، C خم شدن، R خشاب‌گذاری، Ctrl شلیک، کلیک راست نشانه‌گیری، کلیک چپ شلیک، چرخ موس تعویض اسلحه، ` زرادخانه",
