@@ -126,6 +126,39 @@ export function persianTextFor(key: string, english: string): string | undefined
   if (!stripped) return undefined;
   return dictionary.subtitlesByText[stripped] ?? dictionary.uiByText[stripped];
 }
+/** Persian for a plain UI string (a DOM label, not a GXT key), from fa.json's
+ * uiByText. The English back when Persian is off, the dictionary is not
+ * loaded, or the string has no entry — so a caller can use it at the point
+ * a label is written and never shows a blank. */
+export function persianUiText(english: string): string {
+  if (!isPersianEnabled() || !dictionary) return english;
+  return dictionary.uiByText[stripGxtTags(english)] ?? english;
+}
+/** Translate the text nodes under `root` through fa.json's uiByText, for
+ * panels built after initPersian (the touch settings, the map) that the
+ * one-time static walk never sees. A node's normalized text is looked up
+ * exactly, so a label that shares its line with a control ("Steering
+ * <select>…") still translates — the dictionary match, not the node's
+ * shape, is the gate — and anything without an entry is left alone. The
+ * node's own leading/trailing space is kept, so a label keeps its gap
+ * from the control beside it. */
+export function translateElement(root: Element): void {
+  if (!dictionary) return;
+  const normalise = (s: string): string => s.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode as Text);
+  for (const node of nodes) {
+    const raw = node.textContent ?? '';
+    const text = normalise(raw);
+    if (!text) continue;
+    const hit = dictionary.uiByText[text];
+    if (!hit) continue;
+    const leading = raw.match(/^\s*/)?.[0] ?? '';
+    const trailing = raw.match(/\s*$/)?.[0] ?? '';
+    node.textContent = leading + hit + trailing;
+  }
+}
 /** Persian name for a zone info-label (e.g. SAN_AND), or undefined. */
 export function persianZoneText(label: string): string | undefined {
   if (!isPersianEnabled() || !dictionary) return undefined;

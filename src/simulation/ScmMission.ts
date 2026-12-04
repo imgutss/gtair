@@ -312,7 +312,11 @@ export interface ScmMissionWorld {
  beatTracks?:BeatTrackStream;
  /** CAudioEngine round those tracks: the radio and the ambience give way to them, and the radio comes back. */
  trackAudio?:TrackAudio;
- scriptSpeech?:{load(sample:number,scriptSlot?:number):Promise<boolean>;play(scriptSlot:number,sample:number):void;stop(scriptSlot:number):void;lengthMs(sample:number):number|undefined};
+ scriptSpeech?:{load(sample:number,scriptSlot?:number):Promise<boolean>;play(scriptSlot:number,sample:number):void;stop(scriptSlot:number):void;lengthMs(sample:number):number|undefined;
+  /** GTAIR v2.9: the Persian dub's own length for a sample, when a Persian dub will actually play for it — so the
+   * subtitle can be kept up exactly as long as the Persian voice speaks. Undefined for an undubbed sample, or
+   * when Persian/the dub is off, in which case the script's own PRINT time stands. */
+  dubLengthMs?(sample:number):number|undefined};
  /** A whole SCRIPT bank into mission audio slot `index` (zero-based), and the slot letting it go. */
  loadMissionBank?(index:number,bank:number):Promise<boolean>;clearMissionBank?(index:number):void;
  /** CModelInfo::GetModelInfo by name: the model index, or -1. */
@@ -3154,6 +3158,9 @@ export class ScmMission {
    playMissionAudio:slot=>{const sample=this.runtime.game.missionAudio.slots[slot-1]?.audioEvent;if(sample!==undefined&&sample>=0)this.world.scriptSpeech?.play(slot,sample);},
    clearMissionAudio:slot=>{this.world.scriptSpeech?.stop(slot);this.world.clearMissionBank?.(slot-1);},
    missionAudioLengthMs:(sample,subtitle)=>this.world.scriptSpeech?.lengthMs(sample)??(subtitle?speechLengthMs(gxtText(subtitle,'')):undefined),
+   // GTAIR v2.9: the Persian dub's length for a sample, for the subtitle sync (the runtime keeps the front brief
+   // up until the dubbed line ends). Undefined when no Persian dub will play for it.
+   missionAudioDubLengthMs:(sample)=>this.world.scriptSpeech?.dubLengthMs?.(sample),
    loadMissionText:name=>{this.missionText=name;this.world.loadMissionText(name);},
    buildPlayerModel:()=>{this.playerModelsBuilt++;this.world.buildPlayerModel();},
    stopAllLawEnforcers:()=>{this.world.stopAllLawEnforcers();},

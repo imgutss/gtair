@@ -23,7 +23,7 @@ import {nativeBodyMovementModifier} from './simulation/nativeBodyMovement';
 import {FALLEN_LAMPPOST_SOLVER_GROUPS} from './simulation/solverGroups';
 import {carRollsOverProp} from './simulation/vehiclePropContacts';
 import {controlNameOf,controlNaming,controlsNamedIn,gxtHudText,gxtText,insertNumbers,loadedText,setControlNaming,setTouchText,useTouchControlNames} from './assets/gxt';
-import {dubDurationMs,initPersian,playPersianDubForSample,prefetchPersianDubForSample,stopPersianDub} from './fa/persian';
+import {dubDurationMs,initPersian,isPersianDubEnabled,isPersianEnabled,persianUiText,playPersianDubForSample,prefetchPersianDubForSample,stopPersianDub} from './fa/persian';
 import {scriptVehicleAttackTarget} from './simulation/scriptVehicleAttackTarget';
 import {ScriptTextLayer} from './ui/ScriptTextLayer';
 import {populationOutsideView} from './render/populationVisibility';
@@ -2124,7 +2124,7 @@ async function boot() {
         for(const corona of siren.coronas)coronas.register(corona,cam);pointLights.push(...siren.pointLights);
         // A lit taxi sign (bTaxiLight): its roof corona and point light.
         const taxi=taxiLights([...(fleet?.cars??[]),...(worldCar&&!fleet?.cars.has(worldCar)?[worldCar]:[])],{spriteBrightness:render.lighting.nativeSpriteBrightness??3,
-         lodMultiplier:lodDistMultiplier(),highQuality:fxQuality()==='high'||fxQuality()==='veryHigh'});
+         lodMultiplier:lodDistMultiplier(),highQuality:fxQuality()==='high'||fxQuality()==='veryHigh'||fxQuality()==='ultra'||fxQuality()==='extreme'});
         for(const corona of taxi.coronas)coronas.register(corona,cam);pointLights.push(...taxi.pointLights);
     // CHeli::SearchLightCone's corona and ground light (iOS 0x100466dbc, 0x100467360): the flare 15 units from the bulb
     // toward the camera, as big (×20) and bright (×255) as the beam points at the camera to the sixth power; and with
@@ -3275,7 +3275,7 @@ async function boot() {
     if(done)autoQuality=undefined;
     if(!preset)return;
     touch?.apply(touchSettings);applyVisualEffects();applyResolution();touchPanel?.refresh();
-    hud.message(`Graphics lowered to keep the game smooth (Visual effects ${touchSettings.effects==='low'?'Low':'Medium'}, Draw distance ${touchSettings.drawDistance}). Pause → Controls changes them.`,6000);
+    hud.message(`Graphics lowered to keep the game smooth (Visual effects ${{low:'Low',medium:'Medium',high:'High',ultra:'Ultra',extreme:'Extreme'}[touchSettings.effects]}, Draw distance ${touchSettings.drawDistance}). Pause → Controls changes them.`,6000);
   }
   // The help box draws the buttons it names: a touch button's glyph beside its name, as the mobile ports' help shows the
   // widget itself, and a played pad's face buttons as their symbols, as the PS2 original's did.
@@ -3439,7 +3439,7 @@ async function boot() {
     // The front end's Brief: CMessages::PreviousBriefs, newest first in the array, listed oldest first. A brief keeps
     // its text's key, and a mission's text goes with its table: lines whose text is no longer loaded are left out.
     hud.setBriefs(mission?[...mission.runtime.game.messages.previousBriefs].filter(b=>!!b&&!!loadedText()?.has(b.key)).reverse().map(b=>scriptMessageText(b!)):[],gxtText('FEH_BRI','Brief'));
-    hud.button('play').textContent = 'Resume game';
+    hud.button('play').textContent = persianUiText('Resume game');
     if (document.pointerLockElement) document.exitPointerLock();
   }
   /** How long the opening's black hold goes before it says it is loading. */
@@ -7399,7 +7399,11 @@ async function boot() {
                  // CAudioEngine::PreloadBeatTrack: the radio, else the ambience track, gives the stream up to the track.
                  trackAudio:{stopForTrack:()=>{if(!sound.nativeEngine?.stopRadioForTrack())ambience.stopNow(gameTimeMs);},radioAfterTrack:kept=>{sound.nativeEngine?.restartRadioAfterTrack(kept);},
                   holdAmbience:()=>{ambienceHeldUntil=performance.now()+30000;}},
-                 scriptSpeech:{load:(sample,slot)=>{prefetchPersianDubForSample(sample);return sound.loadSpeech(sample,slot);},play:(slot,sample)=>{if(!playPersianDubForSample(sample,()=>sound.playSpeech(slot,sample)))sound.playSpeech(slot,sample);},stop:slot=>{stopPersianDub();sound.stopSpeech(slot);},lengthMs:sample=>dubDurationMs(sample)??sound.speechLengthMs(sample)},
+                 scriptSpeech:{load:(sample,slot)=>{prefetchPersianDubForSample(sample);return sound.loadSpeech(sample,slot);},play:(slot,sample)=>{if(!playPersianDubForSample(sample,()=>sound.playSpeech(slot,sample)))sound.playSpeech(slot,sample);},stop:slot=>{stopPersianDub();sound.stopSpeech(slot);},lengthMs:sample=>dubDurationMs(sample)??sound.speechLengthMs(sample),
+                  /* GTAIR v2.9: the Persian dub's own length, for the subtitle sync — only when a Persian dub will
+                   * actually play (Persian on, dub on, a dubbed sample), so an English line keeps the script's
+                   * own PRINT time and nothing else changes. */
+                  dubLengthMs:sample=>(isPersianEnabled()&&isPersianDubEnabled())?dubDurationMs(sample):undefined},
                  loadMissionBank:(index,bank)=>sound.loadMissionBank(index,bank),clearMissionBank:index=>sound.clearMissionBank(index),
                  garageDoorSound:(garage,event,position)=>sound.garageDoorEvent(garage,event,position),
                  setArrestPenalties:apply=>{gameLogic.penaltyForArrestApplies=apply;},

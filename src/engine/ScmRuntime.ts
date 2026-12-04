@@ -171,6 +171,28 @@ export class ScmRuntime {
   this.globals.setUint32(flag,0,true);
   thread.resetIp();thread.doneDeathArrest=true;
  }
+ /** GTAIR v2.9: keep the front subtitle up exactly as long as the Persian dub speaks. The script's PRINT time
+  * was authored for the English line; the Persian dub is often much shorter (the 20 intro lines total 41.3 s
+  * in Persian against ~52.5 s in English, and one line is 0.8 s against ~3.8 s) and sometimes longer, so the
+  * subtitle would linger after the voice stopped or vanish while it still spoke. This runs every frame, so it
+  * holds whichever way the script ordered the PRINT and the PLAY (INTRO1 prints three of its four lines after
+  * playing them): the brief's visible time is re-aimed at the playing sample's end, and only while a dubbed
+  * line plays. `dubLengthMs` is undefined for an undubbed sample, so an English line is never touched. The
+  * front brief is the line's subtitle by the same association missionAudioLengthMs already uses. */
+ private syncDubSubtitle(nowMs:number,dubLengthMs?:(sample:number)=>number|undefined){
+  if(!dubLengthMs)return;
+  const brief=this.game.messages.briefs[0];
+  if(!brief)return;
+  for(const slot of this.game.missionAudio.slots){
+   if(!slot.playing||slot.audioEvent<0)continue;
+   // The dub's length is what the slot's remaining time already counts down from; only a sample with a dub
+   // re-aims the subtitle, and only the first such slot — mission dialogue runs one line at a time.
+   if(dubLengthMs(slot.audioEvent)===undefined)continue;
+   const expiresAt=nowMs+slot.remainingMs;
+   brief.visibleTime=Math.max(0,expiresAt-(brief.createdAt>>>0));
+   return;
+  }
+ }
  /** nowMs is CTimer game time; timeStepMs is its per-frame timestep in ms.
   * Call only for a running simulation frame. Waiting scripts' timers still
   * advance. New scripts are prepended and first execute on the next pass. */
@@ -195,6 +217,12 @@ export class ScmRuntime {
    const world=this.world;
    if(world?.missionAudioLengthMs)this.game.missionAudio.settleLengths(sample=>world.missionAudioLengthMs!(sample,this.game.messages.briefs[0]?.key));
    this.game.missionAudio.service(delta);
+   // GTAIR v2.9: the subtitle sync. The script's PRINT time was authored for the English line, while the
+   // Persian dub speaks for its own (often much shorter) length — the subtitle would linger after the voice
+   // stopped, or vanish while it still spoke. While a dubbed line plays, the front brief is kept up exactly
+   // until the Persian audio ends, whatever the PRINT said. Only dubbed lines are touched: an English line
+   // keeps the script's own time.
+   this.syncDubSubtitle(nowMs,world?.missionAudioDubLengthMs);
    // The streamer's pass: the animation blocks requested last frame are in.
    this.game.animBlocks.service();
    tick(this.missionLocals);

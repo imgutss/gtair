@@ -3,7 +3,7 @@
  * CGrassRenderer draws its plants half as far and CPlantMgr::Render none at low, CClouds keeps fewer volumetric clouds,
  * and CRealTimeShadowManager casts no real-time shadow (the player gets the peds' blob). The game runs at high unless a
  * touch screen's settings lower it. */
-export type FxQuality='low'|'medium'|'high'|'veryHigh';
+export type FxQuality='low'|'medium'|'high'|'veryHigh'|'ultra'|'extreme';
 let quality:FxQuality='high';
 export const fxQuality=()=>quality;
 export function setFxQuality(next:FxQuality){quality=next;}
@@ -12,5 +12,6 @@ export function canAddParticle(random:()=>number){return quality==='low'?Math.tr
 /** The mobile ports' Shadows setting (off on their weakest device's preset): off, no real-time shadow at any quality. */
 let realTimeShadows=true;
 export function setRealTimeShadows(on:boolean){realTimeShadows=on;}
-/** CRealTimeShadowManager::DoShadowThisFrame: the player's real-time shadow at high and very high only, with Shadows on. */
-export const playerRealTimeShadow=()=>realTimeShadows&&(quality==='high'||quality==='veryHigh');
+/** CRealTimeShadowManager::DoShadowThisFrame: the player's real-time shadow at high and above, with Shadows on.
+ * GTAIR v2.9: ultra and extreme are above high, so they keep it. */
+export const playerRealTimeShadow=()=>realTimeShadows&&(quality==='high'||quality==='veryHigh'||quality==='ultra'||quality==='extreme');

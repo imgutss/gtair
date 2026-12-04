@@ -11,13 +11,16 @@ test('the FX quality drops particles below high as FxSystem_c\'s CanAddParticle 
  setFxQuality('low');expect(added()).toEqual([true,true,false,false,false,false]);
 });
 test('only high and very high cast the player\'s real-time shadow',()=>{
- for(const [quality,shadow] of [['low',false],['medium',false],['high',true],['veryHigh',true]] as const){setFxQuality(quality);expect(playerRealTimeShadow()).toBe(shadow);}
+ for(const [quality,shadow] of [['low',false],['medium',false],['high',true],['veryHigh',true],['ultra',true],['extreme',true]] as const){setFxQuality(quality);expect(playerRealTimeShadow()).toBe(shadow);}
 });
 test('the touch settings keep a Visual effects choice, high by default',()=>{
  expect(parseTouchSettings({}).effects).toBe('high');
  expect(parseTouchSettings({effects:'low'}).effects).toBe('low');expect(parseTouchSettings({effects:'medium'}).effects).toBe('medium');
  // Max (very high) is not offered.
  expect(parseTouchSettings({effects:'veryHigh'}).effects).toBe('high');
+ // v2.9: Ultra and Extreme are offered, for very strong and super-strong phones.
+ expect(parseTouchSettings({effects:'ultra'}).effects).toBe('ultra');
+ expect(parseTouchSettings({effects:'extreme'}).effects).toBe('extreme');
 });
 
 test('the Shadows setting off takes the real-time shadow away at every quality, the blob in its place',()=>{

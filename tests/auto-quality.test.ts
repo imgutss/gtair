@@ -33,6 +33,10 @@ test('frames under a menu or a load do not count, nor a hitch',()=>{
  expect(verdicts).toEqual(['fine']);
 });
 test('the presets step down from the game\'s own to the port\'s middling, then its weakest device\'s',()=>{
+ // v2.9: the two new top levels step down one at a time (extreme -> ultra -> high) instead of dropping straight to medium.
+ expect(lowerPreset({effects:'extreme'})).toBe('ultra');expect(lowerPreset({effects:'ultra'})).toBe('high');
+ expect(QUALITY_PRESETS.ultra).toEqual({effects:'ultra',drawDistance:100});
+ expect(QUALITY_PRESETS.high).toEqual({effects:'high',drawDistance:70});
  expect(lowerPreset({effects:'high'})).toBe('medium');expect(lowerPreset({effects:'medium'})).toBe('low');expect(lowerPreset({effects:'low'})).toBeUndefined();
  expect(QUALITY_PRESETS.medium).toEqual({effects:'medium',drawDistance:55});
  // The weakest device's preset turns the Car Reflections off too, as the port's does.

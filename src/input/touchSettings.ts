@@ -9,8 +9,10 @@ export type TouchDensity='full'|'medium'|'low';
 export const DENSITY_SCALE:Readonly<Record<TouchDensity,number>>={full:1,medium:.65,low:.4};
 export interface TouchSettings {steering:TouchSteering;aimAssist:boolean;lookSpeed:number;buttonScale:number;vibration:boolean;density:TouchDensity;
  /** The port's Visual Effects: the FX quality the game runs at (fewer particles, nearer grass, fewer clouds and no
-  * real-time shadow below high). Max, very high, is not offered: every ped's real-time shadow is not drawn. */
- effects:'low'|'medium'|'high';
+  * real-time shadow below high). Max, very high, is not offered: every ped's real-time shadow is not drawn.
+  * GTAIR v2.9: ultra (very strong flagship phones) and extreme (super-strong phones) sit above high — the
+  * heaviest settings the renderer offers, with ACES at a richer exposure and the physical sky. */
+ effects:'low'|'medium'|'high'|'ultra'|'extreme';
  /** The port's Draw Distance, 0 to 100 (70, its default, draws as the game does elsewhere): how far map models are
   * drawn before their low-detail stand-ins (lodDistance). */
  drawDistance:number;
@@ -76,7 +78,7 @@ export function parseTouchSettings(value:unknown):TouchSettings{
   lookSpeed:clamp(data.lookSpeed,LOOK_SPEED_RANGE,DEFAULT_TOUCH.lookSpeed),buttonScale:clamp(data.buttonScale,BUTTON_SCALE_RANGE,DEFAULT_TOUCH.buttonScale),
   vibration:typeof data.vibration==='boolean'?data.vibration:DEFAULT_TOUCH.vibration,
   density:data.density==='full'||data.density==='low'||data.density==='medium'?data.density:DEFAULT_TOUCH.density,
-  effects:data.effects==='low'||data.effects==='medium'?data.effects:'high',
+  effects:data.effects==='low'||data.effects==='medium'||data.effects==='ultra'||data.effects==='extreme'?data.effects:'high',
   drawDistance:Math.round(clamp(data.drawDistance,DRAW_DISTANCE_RANGE,DRAW_DISTANCE_DEFAULT)),
   autoClimb:typeof data.autoClimb==='boolean'?data.autoClimb:DEFAULT_TOUCH.autoClimb,
   analogSensitivity:Math.round(clamp(data.analogSensitivity,ANALOG_SENSITIVITY_RANGE,DEFAULT_TOUCH.analogSensitivity)),

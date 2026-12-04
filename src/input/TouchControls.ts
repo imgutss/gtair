@@ -4,6 +4,7 @@ import {ANALOG_SENSITIVITY_RANGE,BUTTON_SCALE_RANGE,DEFAULT_TOUCH,DRAW_DISTANCE_
 import {setTouchWidgetArt,touchIconSvg,touchWidgetArtHtml,useTouchWidgetAtlas,type TouchIcon} from './touchIcons';
 import type {TouchWidgetArt} from './touchWidgetArt';
 import {touchHaptic} from './haptics';
+import {persianUiText,translateElement} from '../fa/persian';
 /* Touch-screen controls for phones and tablets, laid over the game the way the mobile ports lay theirs: a floating
  * stick under the left thumb, the camera dragged with the right, and the buttons round the right thumb. Every control
  * feeds the same Input the keyboard and mouse do (the stick as CPad's analog left stick, the buttons as the PC keys
@@ -330,8 +331,8 @@ export class TouchControls {
   stickZone.append(this.stickBase);
   const pad=document.createElement('div');pad.className='touch-buttons';
   for(const spec of BUTTONS){
-   const button=document.createElement('button');button.type='button';button.className=`touch-button ${spec.className}`;button.dataset.code=spec.code;button.setAttribute('aria-label',spec.label);
-   if(spec.art){button.innerHTML=touchWidgetArtHtml(spec.art);button.classList.add('art');}else if(spec.icon)button.innerHTML=touchIconSvg(spec.icon);else button.textContent=spec.label;
+   const button=document.createElement('button');button.type='button';button.className=`touch-button ${spec.className}`;button.dataset.code=spec.code;button.setAttribute('aria-label',persianUiText(spec.label));
+   if(spec.art){button.innerHTML=touchWidgetArtHtml(spec.art);button.classList.add('art');}else if(spec.icon)button.innerHTML=touchIconSvg(spec.icon);else button.textContent=persianUiText(spec.label);
    if(spec.carGun){this.carGunButton(spec,button,options);pad.append(button);this.buttons.push({spec,element:button});continue;}
    if(spec.swipeBack){this.swipeButton(spec,spec.swipeBack,button,options);pad.append(button);this.buttons.push({spec,element:button});continue;}
    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();capture(button,e.pointerId);
@@ -357,22 +358,22 @@ export class TouchControls {
    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();actions.pause();},options);top.append(button);}
   // Beside it the camera button: the PC's V (CAMERA_CHANGE_VIEW_ALL_SITUATIONS), which a phone has no key for, steps
   // the follow camera's distance on foot and the car camera's zoom at the wheel.
-  {const button=this.cameraButton;button.type='button';button.className='touch-button small camera';button.setAttribute('aria-label','Camera view');
+  {const button=this.cameraButton;button.type='button';button.className='touch-button small camera';button.setAttribute('aria-label',persianUiText('Camera view'));
    button.innerHTML=touchWidgetArtHtml('cam-toggle');button.classList.add('art');
    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.buzz();input.tap('KeyV');},options);top.append(button);}
   // A phone held upright squeezes the HUD, which is laid out for a sideways screen: until it is turned, a card asks for
   // that (the game holds underneath, as switching apps holds it). Play anyway keeps it upright for the rest of the visit
   // and plays on.
   const rotate=document.createElement('div');rotate.className='touch-rotate';rotate.setAttribute('role','status');
-  const rotateText=document.createElement('p');rotateText.textContent='Turn your phone sideways to play';
-  const rotateDismiss=document.createElement('button');rotateDismiss.type='button';rotateDismiss.className='touch-button small';rotateDismiss.textContent='Play anyway';
+  const rotateText=document.createElement('p');rotateText.textContent=persianUiText('Turn your phone sideways to play');
+  const rotateDismiss=document.createElement('button');rotateDismiss.type='button';rotateDismiss.className='touch-button small';rotateDismiss.textContent=persianUiText('Play anyway');
   rotateDismiss.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();rotate.classList.add('dismissed');actions.playOn?.();},options);
   rotate.append(rotateText,rotateDismiss);this.rotateCard=rotate;
   const context=document.createElement('div');context.className='touch-context';
   for(const {action,label,code,name,widget} of CONTEXT){
    const button=document.createElement('button');button.type='button';button.dataset.code=code;button.hidden=true;
-   if(widget){button.className=`touch-button ${widget.className} art`;button.innerHTML=touchWidgetArtHtml(widget.art);button.setAttribute('aria-label',label);}
-   else{button.textContent=label;button.className='touch-button small';if(name)button.setAttribute('aria-label',name);}
+   if(widget){button.className=`touch-button ${widget.className} art`;button.innerHTML=touchWidgetArtHtml(widget.art);button.setAttribute('aria-label',persianUiText(label));}
+   else{button.textContent=persianUiText(label);button.className='touch-button small';if(name)button.setAttribute('aria-label',persianUiText(name));}
    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();capture(button,e.pointerId);this.held.set(e.pointerId,code);input.hold(code);button.classList.add('on');this.buzz();},options);
    const up=(e:PointerEvent)=>{if(this.held.get(e.pointerId)!==code)return;this.held.delete(e.pointerId);if(![...this.held.values()].includes(code))input.releaseAfterFrame(code);button.classList.remove('on');};
    button.addEventListener('pointerup',up,options);button.addEventListener('pointercancel',up,options);
@@ -382,8 +383,9 @@ export class TouchControls {
   // change it later).
   this.steeringPopup.className='touch-steering-choice';this.steeringPopup.hidden=true;this.steeringPopup.setAttribute('role','dialog');this.steeringPopup.setAttribute('aria-label','Choose steering');
   this.steeringPopup.innerHTML='<p>How do you want to steer?</p><div></div>';
+  translateElement(this.steeringPopup);
   for(const [value,label] of [['stick','Stick'],['arrows','Arrows'],['tilt','Tilt']] as const){
-   const button=document.createElement('button');button.type='button';button.className='touch-button small';button.textContent=label;button.dataset.steering=value;
+   const button=document.createElement('button');button.type='button';button.className='touch-button small';button.textContent=persianUiText(label);button.dataset.steering=value;
    // On the lift (pointerup): the touch layer takes the click a tap would make, and a lift still lets iOS ask for the
    // motion sensors.
    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();},options);
@@ -394,8 +396,9 @@ export class TouchControls {
   // Adjusting the layout: which layout's buttons, Reset and Done, at the top where no button sits.
   this.adjustBar.className='touch-adjust';this.adjustBar.hidden=true;this.adjustBar.setAttribute('aria-label','Adjust controls');
   this.adjustBar.innerHTML='<p>Drag the buttons where your thumbs want them.</p><div></div><div class="touch-adjust-size" hidden><span></span></div>';
+  translateElement(this.adjustBar);
   for(const [action,label] of [['foot','On foot'],['vehicle','Driving'],['aircraft','Flying'],['reset','Reset'],['done','Done']] as const){
-   const button=document.createElement('button');button.type='button';button.className='touch-button small';button.textContent=label;
+   const button=document.createElement('button');button.type='button';button.className='touch-button small';button.textContent=persianUiText(label);
    if(action==='foot'||action==='vehicle'||action==='aircraft')button.dataset.layout=action;
    // On the lift, as the steering question's: the touch layer takes the click a tap would make.
    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();},options);
@@ -707,7 +710,7 @@ export class TouchControls {
   for(const {spec:s,element} of this.buttons)element.classList.toggle('selected',!!spec&&s===spec);
   row.hidden=!spec;if(!editing||!spec)return;
   const scale=editing.layout[`${layoutGroup(this.mode??'foot')}:${spec.className}`]?.[2]??1;
-  row.querySelector('span')!.textContent=spec.label;this.sizeReadout.textContent=`${Math.round(scale*100)}%`;
+  row.querySelector('span')!.textContent=persianUiText(spec.label);this.sizeReadout.textContent=`${Math.round(scale*100)}%`;
  }
  private steeringPopup=document.createElement('section');
  private cameraButton=document.createElement('button');
@@ -739,13 +742,16 @@ export function touchSettingsPanel(current:()=>TouchSettings,change:(settings:To
 <label>Auto climb <input type="checkbox" class="touch-auto-climb" aria-label="Auto climb"></label>
 <label>Population <select class="touch-density" aria-label="Population"><option value="full">Full</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
 <label>Draw distance <input type="range" class="touch-draw-distance" aria-label="Draw distance" min="${DRAW_DISTANCE_RANGE.min}" max="${DRAW_DISTANCE_RANGE.max}" step="1"></label>
-<label>Visual effects <select class="touch-effects" aria-label="Visual effects"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+<label>Visual effects <select class="touch-effects" aria-label="Visual effects"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option><option value="extreme">Extreme</option></select></label>
 <label>Resolution <select class="touch-resolution" aria-label="Resolution"><option value="low">Low (softer, faster)</option><option value="standard">Standard</option><option value="high">High (sharper, slower)</option></select></label>
 <label>Adaptive resolution <input type="checkbox" class="touch-dynamic-resolution" aria-label="Adaptive resolution"></label>
 <label>Car reflections <input type="checkbox" class="touch-car-reflections" aria-label="Car reflections"></label>
 <label>Shadows <input type="checkbox" class="touch-shadows" aria-label="Shadows"></label>
 <button type="button" class="touch-adjust-open">Adjust controls</button>
 <small class="touch-note"></small>`;
+ // The panel is built after initPersian's one-time static walk, so its
+ // labels are translated here, through the same uiByText dictionary.
+ translateElement(panel);
  const steering=panel.querySelector<HTMLSelectElement>('.touch-steering')!,aim=panel.querySelector<HTMLSelectElement>('.touch-aim')!;
  const analog=panel.querySelector<HTMLInputElement>('.touch-analog')!,look=panel.querySelector<HTMLInputElement>('.touch-look-speed')!,size=panel.querySelector<HTMLInputElement>('.touch-button-size')!,note=panel.querySelector<HTMLElement>('.touch-note')!;
  const reflections=panel.querySelector<HTMLInputElement>('.touch-car-reflections')!,shadows=panel.querySelector<HTMLInputElement>('.touch-shadows')!;
@@ -759,7 +765,7 @@ export function touchSettingsPanel(current:()=>TouchSettings,change:(settings:To
  dynamic.onchange=()=>update({dynamicResolution:dynamic.checked});
  // Gyro aiming asks iOS for the motion sensors (only on a tap); refused, it stays off.
  gyro.onchange=async()=>{note.textContent='';if(!gyro.checked){update({gyroAim:false});return;}
-  if(await motionAllowed('DeviceMotionEvent'))update({gyroAim:true});else{gyro.checked=false;note.textContent='Motion sensors were not allowed, so gyro aiming stays off.';}};
+  if(await motionAllowed('DeviceMotionEvent'))update({gyroAim:true});else{gyro.checked=false;note.textContent=persianUiText('Motion sensors were not allowed, so gyro aiming stays off.');}};
  // A quality setting set by the player is chosen: the first play's measure leaves them be.
  resolution.onchange=()=>update({resolution:resolution.value==='high'||resolution.value==='low'?resolution.value:'standard',qualityChosen:true,wheelMeasured:true,flightMeasured:true});
  density.onchange=()=>update({density:density.value==='full'||density.value==='low'?density.value:'medium',qualityChosen:true,wheelMeasured:true,flightMeasured:true});
@@ -771,7 +777,7 @@ export function touchSettingsPanel(current:()=>TouchSettings,change:(settings:To
  steering.onchange=async()=>{
   note.textContent='';
   if(steering.value!=='tilt'){update({steering:steering.value==='arrows'?'arrows':'stick',steeringChosen:true});return;}
-  if(await motionAllowed())update({steering:'tilt',steeringChosen:true});else{steering.value='stick';note.textContent='Motion sensors were not allowed, so steering stays on the stick.';}
+  if(await motionAllowed())update({steering:'tilt',steeringChosen:true});else{steering.value='stick';note.textContent=persianUiText('Motion sensors were not allowed, so steering stays on the stick.');}
  };
  aim.onchange=()=>update({aimAssist:aim.value==='assist'});
  const adjustOpen=panel.querySelector<HTMLButtonElement>('.touch-adjust-open')!;adjustOpen.hidden=!adjust;adjustOpen.onclick=()=>adjust?.();

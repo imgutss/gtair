@@ -12,7 +12,7 @@ import {nativeGrassMaterial} from './nativeGrassMaterial';
 type Samples=readonly [number,number,number,number,number];
 type Batch={mesh:InstancedMesh<BufferGeometry,MeshBasicMaterial>;texture:ModelTexture;samples:Samples[];instances:ReturnType<typeof nativeGrassInstance>[];wind:number;activeIndices:number[]};
 export interface NativeGrassFrame {
- camera:PlantPoint;night:number;wind:number;quality:'low'|'medium'|'high'|'veryHigh';
+ camera:PlantPoint;night:number;wind:number;quality:'low'|'medium'|'high'|'veryHigh'|'ultra'|'extreme';
  visible:(triangle:AllocatedPlantTriangle)=>boolean;
 }
 
@@ -29,7 +29,7 @@ export class NativeGrassPass {
  }
  update(triangles:readonly AllocatedPlantTriangle[],frame:NativeGrassFrame){
   if(this.disposed)return;
-  requireAsset(frame.camera.length===3&&frame.camera.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e7)&&Number.isFinite(frame.night)&&frame.night>=0&&frame.night<=1&&Number.isFinite(Math.fround(frame.wind))&&['low','medium','high','veryHigh'].includes(frame.quality),'Invalid grass frame.');
+  requireAsset(frame.camera.length===3&&frame.camera.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e7)&&Number.isFinite(frame.night)&&frame.night>=0&&frame.night<=1&&Number.isFinite(Math.fround(frame.wind))&&['low','medium','high','veryHigh','ultra','extreme'].includes(frame.quality),'Invalid grass frame.');
   const retained=new Set(triangles);
   for(const [triangle,batches] of this.batches)if(!retained.has(triangle)){
    for(const batch of batches.values())this.release(batch);this.batches.delete(triangle);

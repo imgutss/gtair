@@ -8,14 +8,19 @@
  * (the furthest view and the world streaming in fastest beneath it): a phone that keeps up on foot and not in a car,
  * or at the wheel and not in the air, steps down too. Each is measured once; a player who sets any of them has chosen. */
 import type {TouchSettings} from '../input/touchSettings';
-/** The presets below the game's own: the port's middling Draw Distance and its weakest device's settings. */
-export const QUALITY_PRESETS:Readonly<Record<'medium'|'low',Partial<TouchSettings>>>={
+/** The presets below the game's own: the port's middling Draw Distance and its weakest device's settings.
+ * GTAIR v2.9: ultra and high join them, so autoQuality can step a struggling phone down from the two new
+ * top levels one preset at a time (extreme -> ultra -> high -> medium -> low) instead of dropping it
+ * straight to medium. */
+export const QUALITY_PRESETS:Readonly<Record<'ultra'|'high'|'medium'|'low',Partial<TouchSettings>>>={
+ ultra:{effects:'ultra',drawDistance:100},
+ high:{effects:'high',drawDistance:70},
  medium:{effects:'medium',drawDistance:55},
  low:{effects:'low',drawDistance:20,resolution:'low',density:'low',carReflections:false,shadows:false},
 };
 /** The preset a step down from the settings now, or none from the lowest. */
-export function lowerPreset(settings:Pick<TouchSettings,'effects'>):'medium'|'low'|undefined{
- return settings.effects==='high'?'medium':settings.effects==='medium'?'low':undefined;
+export function lowerPreset(settings:Pick<TouchSettings,'effects'>):'ultra'|'high'|'medium'|'low'|undefined{
+ return settings.effects==='extreme'?'ultra':settings.effects==='ultra'?'high':settings.effects==='high'?'medium':settings.effects==='medium'?'low':undefined;
 }
 /** The port's device presets go before the first frame; a browser names no device, but Chrome on Android gives the
  * device's memory (navigator.deviceMemory, in GB, rounded and capped at 8) and its cores. A device of 2 GB or less

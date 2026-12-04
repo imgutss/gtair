@@ -3,6 +3,7 @@ import {RADAR_SPRITE_NAMES,type ScmRadarBlip} from '../assets/scmRadarBlips';
 import {ZONE_SQUARES,type NativeZonesVisited} from '../world/nativeZonesVisited';
 import {FrontendMapView,FRONTEND_MAP_PAN_STEP,FRONTEND_MAP_TICK_MS,FRONTEND_MAP_WHEEL_STEP,FRONTEND_MAP_ZOOM_STEP} from './frontendMapView';
 import {elementSize} from './elementSize';
+import {isPersianEnabled,persianUiText,translateElement} from '../fa/persian';
 /** CRadar::DisplayThisBlip for a player who cannot see outside: only traces and the centre, north,
  * waypoint, mafia casino, school, triad casino and cash sprites (the menu's blip-category toggles do not exist here). */
 const INDOOR_SPRITES=new Set([0,1,2,3,4,25,36,41,44,52]);
@@ -75,6 +76,9 @@ export class NativeMap {
  constructor(container:HTMLElement,after:Promise<unknown>=Promise.resolve()){
   this.element.className='native-navigation';
   this.element.innerHTML=`<button class="minimap-button" aria-label="Open San Andreas map"><canvas width="220" height="220" aria-label="Local roads and player position"></canvas></button><section class="world-map-panel" hidden tabindex="-1" aria-label="San Andreas map"><div class="map-toolbar"><strong>San Andreas</strong><label>Destination <select class="map-destination" aria-label="Map destination"><option value="">Choose a place</option><option value="grove">Grove Street</option><option value="meadows">Verdant Meadows airfield</option><option value="ls-airport">Los Santos airport</option><option value="sf-airport">San Fierro airport</option><option value="lv-airport">Las Venturas airport</option></select></label><label>Aircraft <select aria-label="Aircraft" class="map-aircraft"><option value="593">Dodo</option><option value="476">Rustler</option><option value="519">Shamal</option><option value="511">Beagle</option><option value="512">Cropduster</option><option value="513">Stuntplane</option><option value="553">Nevada</option><option value="487">Maverick</option><option value="425">Hunter</option><option value="520">Hydra (VTOL)</option><option value="417">Leviathan</option><option value="447">Seasparrow</option><option value="469">Sparrow</option><option value="488">News Maverick</option><option value="497">Police Maverick</option><option value="548">Cargobob</option><option value="563">Raindance</option></select></label><button class="map-fly">Fly from Verdant Meadows</button><button class="map-clear">Clear waypoint</button><button class="map-close">Close <kbd>[M]</kbd></button></div><canvas width="1200" height="1200" aria-label="Full San Andreas map; click to set a waypoint"></canvas><p class="map-status" role="status">Loading original map…</p></section>`;
+  // The map is built after initPersian's one-time static walk, so its
+  // labels are translated here, through the same uiByText dictionary.
+  translateElement(this.element);
   container.append(this.element);
   this.altimeter.className='radar-altimeter';this.altimeterMark.className='radar-altimeter-mark';this.altimeter.hidden=this.altimeterMark.hidden=true;this.element.append(this.altimeter,this.altimeterMark);this.mini=this.element.querySelector('.minimap-button canvas')!;this.full=this.element.querySelector('.world-map-panel canvas')!;this.panel=this.element.querySelector('.world-map-panel')!;this.status=this.element.querySelector('.map-status')!;
   this.element.querySelector<HTMLButtonElement>('.minimap-button')!.onclick=()=>this.toggle();
@@ -148,6 +152,12 @@ export class NativeMap {
  get open(){return !this.panel.hidden;}
  /** Why the last flight was refused, kept in the status line (which every draw rewrites) until the next map action. */
  private notice?:string;
+ /** The waypoint's distance line, in the game's language: a template with
+  * the number, so it cannot go through the static uiByText lookup. */
+ private waypointStatus(distance:number){
+  const metres=Math.round(distance);
+  return isPersianEnabled()?`نقطه مقصد ${metres} متر دورتر است · فاصله مستقیم`:`Waypoint ${metres} m away · straight-line distance`;
+ }
  toggle(open=!this.open){if(open&&!this.open&&this.canOpen?.()===false)return;if(open!==this.open){this.view.reset();this.mapKeys.clear();}this.notice=undefined;this.panel.hidden=!open;this.onToggle?.(open);
   // The open map takes the keyboard (Tab walks its controls from the panel); closed, the game has it back.
   if(open)this.panel.focus({preventScroll:true});else if(this.panel.contains(document.activeElement)||document.activeElement instanceof HTMLButtonElement)(document.querySelector('canvas.world') as HTMLCanvasElement|null)?.focus();
@@ -193,7 +203,7 @@ export class NativeMap {
  private requestDraw(){if(this.drawQueued)return;this.drawQueued=true;requestAnimationFrame(()=>{this.drawQueued=false;this.draw();});}
  private draw(){
   const p=worldToMap(this.position.x,this.position.z),distance=this.waypoint?Math.hypot(this.waypoint.x-this.position.x,this.waypoint.z-this.position.z):undefined;
-  if(this.loaded)this.status.textContent=this.notice??(distance===undefined?(document.documentElement.classList.contains('touch')?'North is up · Pinch zooms · Drag pans · Tap to set a destination.':'North is up · Wheel or PgUp/PgDn zooms · Arrows pan · Home finds CJ · Click to set a destination.'):`Waypoint ${Math.round(distance)} m away · straight-line distance`);
+  if(this.loaded)this.status.textContent=this.notice??(distance===undefined?persianUiText(document.documentElement.classList.contains('touch')?'North is up · Pinch zooms · Drag pans · Tap to set a destination.':'North is up · Wheel or PgUp/PgDn zooms · Arrows pan · Home finds CJ · Click to set a destination.'):this.waypointStatus(distance));
   const draw=(canvas:HTMLCanvasElement,full:boolean)=>{
    const win=this.view.window,c=canvas.getContext('2d')!,w=canvas.width,span=full?win.span:700/6000,scale=w/span,ox=full?win.x:p.x-span/2,oy=full?win.y:p.y-span/2;
    c.clearRect(0,0,w,w);c.fillStyle='#79aabd';c.fillRect(0,0,w,w);

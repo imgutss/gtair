@@ -28,8 +28,8 @@ export const VOLUMETRIC_CLOUD_MODEL:readonly {x:number;y:number;z:number;u:numbe
  {x:0,y:-.5,z:.5,u:0,v:0},{x:0,y:.5,z:.5,u:1,v:0},{x:0,y:-.5,z:-.5,u:0,v:1},
  {x:0,y:.5,z:.5,u:1,v:0},{x:0,y:.5,z:-.5,u:1,v:1},{x:0,y:-.5,z:-.5,u:0,v:1},
 ];
-/** g_fx FX quality: the share of the 180 slots used. */
-export function volumetricCloudDensity(quality:'low'|'medium'|'high'|'veryHigh'){return quality==='low'?.5:quality==='medium'?1/3:1;}
+/** g_fx FX quality: the share of the 180 slots used. GTAIR v2.9: ultra and extreme are above high, so they get the full density. */
+export function volumetricCloudDensity(quality:'low'|'medium'|'high'|'veryHigh'|'ultra'|'extreme'){return quality==='low'?.5:quality==='medium'?1/3:1;}
 /** VolumetricCloudsGetMaxDistance: the far clip capped at 600. */
 export function volumetricCloudsMaxDistance(farClip:number){return Math.min(farClip,VOLUMETRIC_CLOUD_MAX_DISTANCE_CAP);}
 /** m_VolumetricCloudsUsedNum: the density over the 180 slots. */
@@ -69,7 +69,7 @@ export interface VolumetricCloudFrame {
  /** CWeather::WindDir's x and y. */
  windDir:readonly [number,number];
  timeStep:number;farClip:number;
- quality?:'low'|'medium'|'high'|'veryHigh';
+ quality?:'low'|'medium'|'high'|'veryHigh'|'ultra'|'extreme';
  heightSwitch?:boolean;
  /** m_fVolumetricCloudWindMoveFactor (0x8D5390): 0.1 in the exe, as plugin-sdk's CClouds.h records it. Each frame
   * a cloud drifts by it times CWeather::WindDir, not scaled by the time step. */

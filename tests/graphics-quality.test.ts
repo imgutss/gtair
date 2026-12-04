@@ -11,10 +11,17 @@ test('graphics quality maps the port Visual Effects to tone mapping, exposure an
   expect(graphicsLevelFor('medium')).toBe('medium');
   expect(graphicsLevelFor('high')).toBe('high');
   expect(graphicsLevelFor('veryHigh')).toBe('high');
+  // v2.9: Ultra (very strong flagship phones) and Extreme (super-strong phones) sit above High.
+  expect(graphicsLevelFor('ultra')).toBe('ultra');
+  expect(graphicsLevelFor('extreme')).toBe('extreme');
   expect(graphicsSettingsFor('low')).toEqual({ toneMapping: 'none', exposure: 1, physicalSky: false });
   expect(graphicsSettingsFor('medium')).toEqual({ toneMapping: 'aces', exposure: 1.1, physicalSky: false });
   expect(graphicsSettingsFor('high')).toEqual({ toneMapping: 'aces', exposure: 1.15, physicalSky: true });
+  expect(graphicsSettingsFor('ultra')).toEqual({ toneMapping: 'aces', exposure: 1.2, physicalSky: true });
+  expect(graphicsSettingsFor('extreme')).toEqual({ toneMapping: 'aces', exposure: 1.25, physicalSky: true });
   expect(GRAPHICS_SETTINGS.high.exposure).toBeGreaterThan(GRAPHICS_SETTINGS.medium.exposure);
+  expect(GRAPHICS_SETTINGS.ultra.exposure).toBeGreaterThan(GRAPHICS_SETTINGS.high.exposure);
+  expect(GRAPHICS_SETTINGS.extreme.exposure).toBeGreaterThan(GRAPHICS_SETTINGS.ultra.exposure);
   // The tone mapping constants the renderer will be set to exist and differ.
   expect(ACESFilmicToneMapping).not.toBe(NoToneMapping);
 });

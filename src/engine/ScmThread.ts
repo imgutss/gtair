@@ -253,6 +253,9 @@ export interface ScmWorldCommands extends ScmCarCheckWorld {
  /** How long the sample runs, in ms. `subtitle` is the key of the brief on screen as it starts, which the
   * dialogue routines print just before they play the line. */
  missionAudioLengthMs?(sampleId:number,subtitle:string|undefined):number|undefined;
+ /** GTAIR v2.9: the Persian dub's own length for a sample, when a Persian dub will actually play for it —
+  * so the subtitle can be kept up exactly as long as the Persian voice speaks. Undefined otherwise. */
+ missionAudioDubLengthMs?(sampleId:number):number|undefined;
  clearMissionAudio?(scriptSlot:number):void;
  /** CMissionCleanup::Process's part in the world, as a mission script ends: the peds, cars and objects on the mission's
   * cleanup list are let go (CleanUpThisPed, CleanUpThisVehicle, CleanUpThisObject) and the camera put back. */
