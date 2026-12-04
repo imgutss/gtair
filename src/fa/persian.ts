@@ -154,15 +154,57 @@ export function prefetchPersianDubForSample(sample: number): void {
     // same way it always did.
   }
 }
+/** GTAIR debug: when the page is opened with ?dubdebug=1, every dub decision
+ * is written to a small on-screen overlay (and to window.__gtairDubLog) so a
+ * real browser run shows exactly why a line did or did not speak Persian.
+ * Off by default; normal play is untouched. */
+const DUB_DEBUG = (() => {
+  try {
+    return new URLSearchParams(location.search).has('dubdebug');
+  } catch {
+    return false;
+  }
+})();
+const dubLog: string[] = [];
+function logDub(msg: string): void {
+  dubLog.push(msg);
+  if (dubLog.length > 40) dubLog.shift();
+  try {
+    (window as unknown as { __gtairDubLog?: string[] }).__gtairDubLog = dubLog;
+  } catch {
+    /* ignore */
+  }
+  if (!DUB_DEBUG) return;
+  try {
+    let el = document.getElementById('gtair-dub-debug');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'gtair-dub-debug';
+      el.style.cssText =
+        'position:fixed;left:8px;top:8px;z-index:99999;max-width:70vw;max-height:40vh;overflow:auto;background:rgba(0,0,0,0.75);color:#0f0;font:11px/1.4 monospace;padding:6px 8px;border-radius:6px;direction:ltr;text-align:left;pointer-events:none;white-space:pre-wrap;';
+      document.body.appendChild(el);
+    }
+    el.textContent = dubLog.slice(-12).join('\n');
+  } catch {
+    /* ignore */
+  }
+}
 /** Play the Persian dub for a mission-audio sample. True when a dub was started.
  * If the player cannot start at all (autoplay block, or the MP3 never
  * arrived), onError runs so the caller can fall back to the English line
  * instead of leaving the line silent; an AbortError means the line was
  * interrupted by the next one, which is normal and never falls back. */
 export function playPersianDubForSample(sample: number, onError?: () => void): boolean {
-  if (!isPersianEnabled()) return false;
+  if (!isPersianEnabled()) {
+    logDub(`sample ${sample}: lang EN, dub skipped`);
+    return false;
+  }
   const entry = dubEntryForSample(sample);
-  if (!entry) return false;
+  if (!entry) {
+    logDub(`sample ${sample}: NO DUB ENTRY (dict ${dictionary ? `${dictionary.dub.length} entries` : 'NOT LOADED'})`);
+    return false;
+  }
+  logDub(`sample ${sample}: found ${entry.file} (key ${entry.key})`);
   try {
     // Reuse the prefetched player when the load hook (or an earlier line)
     // already fetched this sample; otherwise start it now.
@@ -173,9 +215,14 @@ export function playPersianDubForSample(sample: number, onError?: () => void): b
     }
     stopPersianDub();
     audio.currentTime = 0;
-    audio.play().catch((error: unknown) => {
-      if ((error as { name?: string } | undefined)?.name !== 'AbortError') onError?.();
-    });
+    audio
+      .play()
+      .then(() => logDub(`sample ${sample}: play OK`))
+      .catch((error: unknown) => {
+        const name = (error as { name?: string } | undefined)?.name;
+        logDub(`sample ${sample}: play REJECT ${name ?? '?'} -> fallback EN`);
+        if (name !== 'AbortError') onError?.();
+      });
     dubAudio = audio;
     // While this line speaks (1-4 s), fetch the lines after it: mission
     // dialogue usually runs sample by sample, so even on a slow connection
@@ -185,6 +232,7 @@ export function playPersianDubForSample(sample: number, onError?: () => void): b
   } catch {
     // No Audio element here (tests, SSR): the sample is dubbed, but this
     // environment cannot play it.
+    logDub(`sample ${sample}: EXCEPTION -> fallback EN`);
     return false;
   }
 }
@@ -314,12 +362,23 @@ export async function initPersian(): Promise<void> {
   // play English before Persian is ready at all.
   await Promise.all([
     loadJson<FaDictionary>(`${base()}fa/fa.json`).then((dict) => {
-      if (dict) dictionary = dict;
+      if (dict) {
+        dictionary = dict;
+        logDub(`fa.json loaded: ${dict.dub?.length ?? 0} dub entries`);
+      } else {
+        logDub('fa.json FAILED to load');
+      }
     }),
     loadJson<DubManifest>(`${base()}fa/dub.json`).then((manifest) => {
-      if (manifest) dubManifest = manifest;
+      if (manifest) {
+        dubManifest = manifest;
+        logDub(`dub.json loaded: ${Object.keys(manifest.entries ?? {}).length} entries`);
+      } else {
+        logDub('dub.json FAILED to load');
+      }
     }),
   ]);
+  logDub(`initPersian done: persian=${isPersianEnabled()} dict=${!!dictionary} dubManifest=${!!dubManifest}`);
   if (!isPersianEnabled()) {
     addLanguageToggle();
     return;
