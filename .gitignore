@@ -7,3 +7,5 @@ playwright-report/
 artifacts/
 scripts/port/.cache/
 scratch/
+.vercel
+.env*
