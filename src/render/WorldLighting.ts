@@ -136,6 +136,7 @@ export class WorldLighting {
       this.physicalSky.update(camera, minutes, {
         foggyness: native?.skyFoggyness ?? this.skyWeather.foggyness,
         cloudCoverage: this.skyWeather.cloudCoverage,
+        horizon: sample.horizon,
       }, this.skyTimeMs);
     } else {
       this.physicalSky.hide();

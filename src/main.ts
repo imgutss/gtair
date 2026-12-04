@@ -368,6 +368,7 @@ import {bindLocalObjectData} from './ui/localObjectData';
 import {bindLocalSunTexture} from './ui/localSunTexture';
 import { NativeMap } from './ui/NativeMap';
 import { Hud } from './ui/Hud';
+import { twoStepConfirm } from './ui/twoStepConfirm';
 import {elementSize} from './ui/elementSize';
 import {CREDIT_LINES} from './engine/ScmCredits';
 import {CREDITS_IOS_TEXT} from './assets/creditsTable';
@@ -5850,9 +5851,12 @@ async function boot() {
         sim.respawn = importedSpawn(sim.world, data.parts, new Set(importedScene.sources.keys()), sim.playerCollider, data.preferredSpawn); sim.resetPlayer();
         render.yaw = sim.player.heading + Math.PI; sound.reset(sim);
         hud.button('play').hidden = false; hud.button('play').textContent = walkDemo?`Explore ${included.name}`:'Walk imported scene';
-        // The front end's Start Game offers New Game beside the saved game: FESZ_QR asks first, and the page starts over.
-        const newGame=hud.button('new-game');newGame.hidden=!(walkDemo&&(progression.savedLocation||progression.hadSave));newGame.textContent=gxtText('FES_NGA','New Game');
-        newGame.onclick=()=>{if(!confirm(gxtText('FESZ_QR','Are you sure you want to start a new game? All current game progress will be lost. Proceed?')))return;if(progression.startNewGame())location.reload();else{const u=new URL(location.href);u.searchParams.set('new-game','1');location.replace(u.href);}};
+        // The front end's Start Game offers New Game beside the saved game: it asks twice in its
+        // own button, not the browser's confirm() — a native dialog is auto-dismissed (and the
+        // click silently does nothing) in an automated browser, and it leaves the fullscreen
+        // game on a phone. The first tap arms it with the question, the second starts over.
+        const newGame=hud.button('new-game');newGame.hidden=!(walkDemo&&(progression.savedLocation||progression.hadSave));
+        twoStepConfirm(newGame,gxtText('FES_NGA','New Game'),{confirmLabel:gxtText('FESZ_QR','Are you sure you want to start a new game? All current game progress will be lost. Proceed?'),onConfirm:()=>{if(progression.startNewGame())location.reload();else{const u=new URL(location.href);u.searchParams.set('new-game','1');location.replace(u.href);}}});
         // A phone has no keys to name: the touch controls' own words.
         const howToWalk=touch?'Your left thumb walks; drag on the right to look.':walkDemo?'WASD to walk, Shift to sprint, Space to jump.':'WASD to walk; Space to jump.';
         // An iPhone's browser cannot take the screen: the home screen can.
