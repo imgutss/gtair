@@ -1,0 +1,334 @@
+/* The screen's height for the HUD's proportions: the visible one (100dvh). A phone's browser with its toolbars showing
+ * (Safari on an iPhone, Chrome before fullscreen) draws less than 100vh, the height with them hidden, and the page,
+ * which never scrolls, never hides them: vh would lay the HUD out for a taller screen than the one shown. */
+:root{--screen-h:100vh}@supports(height:100dvh){:root{--screen-h:100dvh}}
+@font-face{font-family:Unifraktur;src:url('/fonts/UnifrakturCook-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root{font-family:Arial,Helvetica,sans-serif;color:#eee9d8;background:#151d19;font-synthesis:none}
+*{box-sizing:border-box}html,body{overscroll-behavior:none}body{margin:0;overflow:hidden}button{font:inherit}button:focus-visible{outline:2px solid #c0d394;outline-offset:7px}[hidden]{display:none!important}
+#app,.world{width:100vw;height:100dvh;display:block}.world{outline:none;position:absolute;inset:0;touch-action:none}
+.game-ui{position:absolute;inset:0;pointer-events:none;overflow:hidden;user-select:none}
+.status{position:absolute;right:4.6%;top:4.3%;display:flex;align-items:flex-start;gap:16px;font-family:Impact,'Arial Narrow',sans-serif;text-align:right;filter:drop-shadow(2px 2px 0 #111)}
+.status-numbers{display:flex;flex-direction:column;align-items:flex-end}/* CHud::DrawClock and DrawMoney: pricedown, edge 2 in black; light gray clock, green money or red debt. */.game-time{font-size:29px;letter-spacing:2px;line-height:1.1;color:rgb(225,225,225);-webkit-text-stroke:2px #000;paint-order:stroke fill}.cash{font-size:31px;letter-spacing:1px;color:rgb(54,104,44);-webkit-text-stroke:2px #000;paint-order:stroke fill;margin-top:6px}.cash.negative{color:rgb(180,25,29)}.bars{display:flex;gap:5px;margin-top:7px}/* CSprite2d::DrawBarChart: the colour, half of it behind, and a black border; HUD red health, light gray armour. */.health-bar{height:13px;border:3px solid #000;width:78px;background:rgb(90,12,14)}.health-bar i{display:block;width:100%;height:100%;background:rgb(180,25,29)}.breath-bar{height:13px;border:3px solid #000;width:78px;background:rgb(86,101,120)}.breath-bar i{display:block;width:100%;height:100%;background:rgb(172,203,241)}.armour-bar{height:13px;border:3px solid #000;width:78px;background:rgb(112,112,112)}.armour-bar i{display:block;width:0;height:100%;background:rgb(225,225,225)}.weapon{width:55px;height:67px;margin-top:1px}
+
+.screen-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
+/* Render2dStuff draws CHud::Draw's layer, DoFade covers it, then CHud::DrawAfterFade draws the area name, subtitles,
+ * mission title, the after-fade odd-job message and script text over the fade. The menus stay over everything. */
+.location,.prompt,.mission-title,.oddjob-title.after-fade,.script-text.after-fade{z-index:2}.menu-backdrop{z-index:3}
+.script-text{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* GetScreenRect with m_fScreenReductionPercentage 30: the top bar ends 22 lines (of 448) short of 15% of the screen, the bottom one begins 14 lines past it. */
+.widescreen-border{position:absolute;left:0;right:0;background:#000;pointer-events:none}.widescreen-border.top{top:0;height:calc(calc(15 * var(--screen-h) / 100) - 22 / 448 * var(--screen-h))}.widescreen-border.bottom{bottom:0;height:calc(calc(15 * var(--screen-h) / 100) + 14 / 448 * var(--screen-h))}.widescreen-border[hidden]{display:none}
+.script-hud-off .status,.script-hud-off .bars,.script-hud-off .wanted-status{visibility:hidden}
+.widescreen .status,.widescreen .bars,.widescreen .wanted-status,.widescreen .vehicle-name,.widescreen .location,.widescreen .native-navigation,.widescreen .weapon-crosshair,.widescreen .radar-altimeter,.widescreen .radar-altimeter-mark,.widescreen .onboarding{visibility:hidden}
+/* CHud::DrawTripSkip over the 640 x 448 frame: the icon from (54, 448-189) to (118, 448-125), the label centred on
+   x = 86 at y = 448-127, FONT_MENU at 0.3 by 0.7, light grey with a one-pixel black edge. */
+.trip-skip{position:absolute;left:8.4375%;top:57.8125%;width:10%;height:14.2857%;pointer-events:none}
+.trip-skip img{width:100%;height:100%;image-rendering:auto}
+.trip-skip span{position:absolute;left:50%;top:calc(100% - 0.4464%);transform:translate(-50%,0);white-space:nowrap;
+ font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:calc(0.7 * 16 / 448 * var(--hud-h,var(--screen-h)));line-height:1;color:rgb(225,225,225);text-shadow:1px 1px 0 #000}
+.big-message{position:absolute;left:50%;top:34%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;white-space:nowrap}
+.white-middle-message{position:absolute;left:50%;top:calc(50% - 30 / 448 * 100%);transform:translate(-50%,-100%);transform-origin:50% 100%;font-family:Unifraktur,Georgia,serif;font-weight:700;line-height:1;color:#e1e1e1;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000;white-space:nowrap;pointer-events:none}
+.white-middle-message[hidden]{display:none}.white-middle .location{visibility:hidden}
+.big-message b{font-family:Unifraktur,Georgia,serif;font-size:40px;color:#d1bd8c;-webkit-text-stroke:3px #1d231b;paint-order:stroke fill;text-shadow:3px 3px 0 #20251c}
+.big-message span{font-weight:bold;font-size:22px;color:#eee8d0;text-shadow:2px 2px 0 #171b16}
+/* CHud::DrawAreaName: gothic, light blue, edge 2, bottom at 28 of 448 lines, right 32 of 640 columns. */
+.location{position:absolute;right:5%;bottom:6.25%;font-family:Unifraktur,Georgia,serif;font-weight:700;font-size:calc(1.25 * 16 * 1.9 / 448 * var(--hud-h,var(--screen-h)));line-height:1;color:rgb(172,203,241);-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000;white-space:nowrap;pointer-events:none}.location[hidden],.vehicle-name[hidden]{display:none}
+/* DisplayRadioStationName: menu font, HUD gold, edge 1, top at 22 of 448 lines. */
+.radio-name{position:absolute;left:50%;top:calc(22 / 448 * var(--screen-h));transform:translateX(-50%);font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:calc(16 * .9 / 448 * var(--hud-h,var(--screen-h)));line-height:1;color:rgb(144,98,16);-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:1px 1px 0 #000;white-space:nowrap;pointer-events:none}.radio-name[hidden]{display:none}
+/* CHud::DrawVehicleName: menu font, HUD green, edge 2, top at 104 lines from the bottom. */
+.vehicle-name{position:absolute;right:5%;top:calc(100% - 104 / 448 * 100%);font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:calc(16 * 1.5 / 448 * var(--hud-h,var(--screen-h)));line-height:1;color:rgb(54,104,44);-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000;white-space:nowrap;pointer-events:none}
+.garage-message{position:absolute;left:50%;top:calc(155 / 448 * var(--screen-h));transform:translateX(-50%);text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:calc(16 * 1.4 / 448 * var(--hud-h,var(--screen-h)));line-height:1;letter-spacing:-.02em;color:rgb(172,203,241);-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000;white-space:pre-line;width:max-content;max-width:calc(100vw - 230 / 640 * 100vw);pointer-events:none}.garage-message[hidden]{display:none}
+.prompt{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);text-align:center;font-weight:bold;font-size:16px;letter-spacing:.2px;color:#eee8d0;text-shadow:2px 2px 0 #171b16,-1px -1px #171b16;white-space:pre-line;width:max-content;max-width:min(640px,80vw)}
+.onboarding{position:absolute;bottom:2.4%;left:50%;transform:translateX(-50%);font-size:11px;color:#e1dcc6;text-shadow:1px 1px #161a15;white-space:nowrap;opacity:.85;transition:opacity 2s}.onboarding span{font-weight:bold;font-size:10px;letter-spacing:.4px}.onboarding b{margin:0 8px;color:#d8ca93}.playing-long .onboarding,.in-vehicle .onboarding{opacity:0}
+.menu-backdrop{position:absolute;inset:0;pointer-events:auto;background:linear-gradient(90deg,rgba(10,21,19,.88),rgba(14,25,21,.53) 40%,rgba(22,30,21,.09) 75%);display:flex;align-items:center;padding:6vw}.menu{max-width:590px}.setting{font-size:12px;text-transform:uppercase;letter-spacing:4px;color:#c6c9af;margin:0 0 20px}.menu h1{font-family:Unifraktur,Georgia,serif;font-size:clamp(52px,6.5vw,90px);font-weight:700;line-height:1.05;letter-spacing:-1px;margin:0;color:#ede8d3;text-shadow:3px 4px 0 #0b110c}.menu-location{font-family:Unifraktur,Georgia,serif;font-size:36px;color:#bcba89;margin:6px 0 40px}.menu-actions{display:flex;align-items:flex-start;flex-direction:column;gap:16px}.menu button{border:none;background:none;padding:0;color:#e1deca;font-weight:700;font-size:19px;cursor:pointer;text-align:left;text-shadow:1px 2px #161e15}.menu button:disabled{color:#929d88;cursor:wait}.menu-message{font-size:13px;max-width:430px;line-height:1.6;color:#ddc693;min-height:20px;margin-top:24px}.build-label{font-size:10px;letter-spacing:1px;color:#a9b09c;margin-top:30px}
+/* The menu's links in its own pale green rather than the browser's blue on the dark backdrop. */
+.menu a{color:#c0d394}.menu a:visited{color:#a9bd85}
+/* The character workshop opens the model viewer in a second tab beside the game: a desktop's tool, more than a phone
+ * holds beside the game. */
+/* A phone's menu leaves out the desktop's workshop link and Lighting, whose panel takes local timecycle, water and texture files. */
+.touch #character-workshop,.touch #lighting,.touch .lighting-panel{display:none}.controls-panel{margin-top:22px;font-size:12px;line-height:1.7;color:#c9cdbd}.controls-panel b{display:block;color:#e5e1ca;margin-top:12px}
+.paused .status,.paused .location,.paused .onboarding,.paused .prompt,.paused .big-message{visibility:hidden}
+.loading-cover{position:absolute;inset:0;display:grid;place-items:center;color:#c9ccad;background:#15221d;font:17px Georgia,serif;z-index:5}
+@media(max-width:900px){.big-message b{font-size:26px}.big-message span{font-size:15px}.status{right:5%;top:4%;gap:8px}.game-time{font-size:21px}.cash{font-size:23px}.weapon{width:42px}.prompt{font-size:12px;bottom:28%;width:90%;white-space:pre-line}.onboarding{font-size:9px;bottom:2%;max-width:95%;white-space:normal;text-align:center}.menu-backdrop{padding:8vw}.menu-location{margin-bottom:24px}.menu button{font-size:17px}.controls-panel{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.onboarding{transition:none}}
+
+@media(max-height:550px){.menu-backdrop{align-items:flex-start;overflow:auto;padding:28px 6vw}.menu h1{font-size:48px}.menu-location{font-size:28px;margin-bottom:20px}.setting{margin-bottom:12px}.menu-actions{gap:10px}.menu-message{margin-top:15px}.build-label{margin-top:14px}}
+
+:is(.audio-panel,.display-panel){margin-top:22px;width:min(330px,80vw);font-size:13px;color:#d9ddcc}:is(.audio-panel,.display-panel)>label{display:flex;justify-content:space-between;margin:12px 0 6px}.audio-panel input[type=range]{width:100%;accent-color:#a4ba80}:is(.audio-panel,.display-panel) .mute{justify-content:flex-start;gap:9px;align-items:center}.audio-panel a{color:#b9c99f}.audio-credits,#audio-status{font-size:11px;line-height:1.5}.menu-backdrop{overflow:auto}.menu{max-height:100%;overflow:auto;padding:8px 12px 8px 0}:is(.audio-panel,.display-panel) input:focus-visible{outline:2px solid #c0d394;outline-offset:3px}
+
+
+.brief-panel{margin-top:20px;width:min(520px,84vw);max-height:calc(42 * var(--screen-h) / 100);overflow:auto;overscroll-behavior:contain;font-size:14px;line-height:1.45;color:#d9ddcc}.brief-panel ol{list-style:none;margin:0;padding:0}.brief-panel li{white-space:pre-line;padding:7px 0;border-bottom:1px solid #ffffff1c}.brief-panel li:last-child{color:#f3efdd;border-bottom:none}
+.lighting-panel{margin-top:22px;width:min(400px,80vw);font-size:13px;color:#d9ddcc}.lighting-panel label{display:block;margin:12px 0}.lighting-panel input,.lighting-panel select{display:block;width:100%;margin-top:6px;font:inherit;color:#ede8d3;background:#243129;border:1px solid #77836d;padding:6px}.lighting-panel button{font-size:14px;margin-top:8px}#lighting-status{font-size:12px;line-height:1.5}
+
+
+/* CRadar::TransformRadarPointToScreenSpace: centred 87 across and 66 up of the 640 by 448 frame, 76 lines tall;
+   the RADAR_DISC quarters rim it in black 4 wider. Kept round rather than stretched to wide screens. */
+/* CRadar's disc: centred 87/640 across and 66/448 up; 84 units across by the height, or by the width on a screen narrower than 4:3, which the original's width stretch would squeeze. */
+.native-navigation{--radar:min(calc(84 / 448 * var(--screen-h)),calc(84 / 640 * 100vw));position:absolute;left:calc(87 / 640 * 100vw - var(--radar) / 2);bottom:calc(66 / 448 * var(--screen-h) - var(--radar) / 2);pointer-events:auto}.minimap-button{display:block;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;position:relative;width:var(--radar);height:var(--radar);box-sizing:border-box}.minimap-button canvas{width:100%;height:100%;border-radius:50%;display:block}.world-map-panel{position:fixed;inset:20px;z-index:30;background:#151a19f5;display:flex;align-items:center;flex-direction:column;padding:16px;color:#fff;box-shadow:0 0 0 30px #0009}.world-map-panel[hidden]{display:none}.world-map-panel canvas{width:min(calc(var(--screen-h) - 170px),calc(100vw - 80px));height:min(calc(var(--screen-h) - 170px),calc(100vw - 80px));cursor:crosshair;object-fit:contain}.map-toolbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:14px}.map-toolbar button{padding:7px 12px;font-size:13px}.map-status{font-size:13px;margin:10px 0}.paused .minimap-button{visibility:hidden}.radar-altimeter{position:fixed;left:calc(20 / 640 * 100vw);width:calc(10 / 640 * 100vw);bottom:calc(28 / 448 * var(--screen-h));height:calc(76 / 448 * var(--screen-h));background:rgb(10 10 10 / .39);pointer-events:none}.radar-altimeter-mark{--height:0;position:fixed;left:calc(15 / 640 * 100vw);width:calc(25 / 640 * 100vw - 5px);bottom:calc((28 + var(--height)) / 448 * var(--screen-h) - 2px);height:2px;background:rgb(200 200 200 / .78);pointer-events:none}.paused .radar-altimeter,.paused .radar-altimeter-mark{visibility:hidden}@media(max-width:650px){.map-toolbar{gap:8px}.map-toolbar span{display:none}.world-map-panel{inset:8px;padding:8px}.onboarding{max-width:calc(100vw - 165px);left:auto;right:12px;transform:none}}
+
+.map-toolbar label{font-size:13px}.map-destination{font:inherit;color:#fff;background:#253329;border:1px solid #72826e;padding:7px;max-width:210px}
+
+.flight-instruments { position:absolute; top:76px; left:50%; transform:translateX(-50%); max-width:min(780px,90vw); padding:9px 14px; border-radius:6px; background:#101815d9; color:#fff; font:12px/1.6 monospace; text-align:center; pointer-events:none; }
+.flight-instruments[hidden] { display:none; }
+.flying .onboarding { display:none; }
+.map-aircraft { font:inherit; color:#fff; background:#253329; border:1px solid #72826e; padding:7px; }
+.world-map-panel canvas { flex-shrink:1; min-height:0; }
+.world-map-panel canvas{touch-action:none}
+/* A short screen (a phone held sideways) puts the map's controls in a column beside it, the status line under them, so
+   the map takes the whole height inside the panel's insets and padding. */
+@media(max-height:500px){
+ .world-map-panel{--map-side:min(calc(100dvh - 2 * max(8px,env(safe-area-inset-top),env(safe-area-inset-bottom)) - 20px),calc(100vw - 290px));inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));padding:10px;display:grid;grid-template-columns:minmax(150px,220px) 1fr;grid-template-rows:1fr auto;gap:6px 14px;align-items:start}
+ .map-toolbar{grid-row:1;grid-column:1;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;margin:0;max-height:100%;min-height:0;overflow:auto}
+ .map-toolbar label{display:flex;flex-direction:column;gap:4px}.map-toolbar .map-destination{max-width:none}
+ .world-map-panel canvas{grid-row:1/3;grid-column:2;justify-self:center;align-self:center;width:var(--map-side);height:var(--map-side)}
+ .map-status{grid-row:2;grid-column:1;margin:0;text-align:left;font-size:12px}
+}
+/* The shortest (an iPhone SE sideways): the column drops its title, which the map's own label repeats, and closes up,
+   so Close stays in view above the status line at its full height for a thumb. */
+@media(max-height:360px){
+ .map-toolbar>strong{display:none}
+ .map-toolbar{gap:6px}.map-toolbar label{gap:2px}
+}
+.weapon-readout{position:absolute;right:28px;top:144px;color:#fff;font:12px/1.6 monospace;text-shadow:1px 2px 2px #000;text-align:right;max-width:310px}.weapon-readout:empty{display:none}.weapon-slot{position:relative;display:flex;flex-direction:column;align-items:center}.weapon-ammo{margin-top:1px;font:bold 13px/1 Arial,Helvetica,sans-serif;letter-spacing:.5px;color:rgb(172,203,241);-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:1px 1px 0 #000;white-space:nowrap}.weapon-ammo[hidden]{display:none}.weapon-crosshair{--crosshair-radius:.2;position:absolute;left:53%;top:40%;width:calc(64 * var(--crosshair-radius) * 100vw / 640);height:calc(64 * var(--crosshair-radius) * var(--screen-h) / 448);transform:translate(-50%,-50%);border:1px solid #fffc;border-radius:50%;box-shadow:0 0 1px 1px #0008;pointer-events:none}.weapon-crosshair.dot:after{content:'';position:absolute;left:calc(50% - 1px);top:calc(50% - 1px);width:2px;height:2px;background:white}.weapon-crosshair.scope{left:50%;top:50%;width:min(calc(65 * var(--screen-h) / 100),65vw);height:min(calc(65 * var(--screen-h) / 100),65vw);border:2px solid #111;box-shadow:0 0 0 100vmax #000b}.weapon-crosshair.scope:after{content:'';position:absolute;width:100%;height:1px;left:0;top:50%;background:#111}.weapon-crosshair[hidden],.arsenal[hidden]{display:none}.arsenal{position:fixed;inset:calc(6 * var(--screen-h) / 100) max(4vw,16px);z-index:40;background:#101713f5;color:#eee8d3;border:1px solid #7c8c6e;padding:28px;overflow:auto;pointer-events:auto;box-shadow:0 0 0 100vmax #0009}.arsenal header{display:flex;justify-content:space-between;align-items:center}.arsenal h2{font-size:34px;margin:4px 0}.arsenal small{letter-spacing:.2em;color:#9cb28b}.arsenal p{font:13px/1.6 sans-serif;color:#c3c9bb}.arsenal-actions{display:flex;gap:12px;margin:20px 0}.arsenal input{padding:10px;background:#242d25;color:white;border:1px solid #60735a;flex:1;min-width:0}.arsenal button{font:13px/1.4 sans-serif;padding:10px 14px;color:#eee8d3;background:#28372b;border:1px solid #57674e;cursor:pointer}.arsenal button[aria-pressed=true]{background:#637b47;color:white}.arsenal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}.arsenal-grid h3{font:13px sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a7bc92}.arsenal-grid button{display:block;width:100%;text-align:left;margin:5px 0}.arsenal-grid button[hidden]{display:none}.paused .weapon-crosshair,.paused .weapon-readout{display:none}
+
+.arsenal-grid{display:block;columns:210px 5;column-gap:20px}.arsenal-grid>section{break-inside:avoid;display:flow-root;margin-bottom:16px}
+
+.arsenal-grid button{padding:8px 12px}.arsenal-grid h3{margin:10px 0}.weapon-crosshair>i{display:none}.weapon-crosshair.native-site{border:0;border-radius:0;box-shadow:none;display:grid;grid-template:1fr 1fr/1fr 1fr}.weapon-crosshair.native-rocket{left:50%;top:50%;width:calc(88 * 100vw / 640);height:calc(88 * var(--screen-h) / 448);border:0;border-radius:0;box-shadow:none;display:grid;grid-template:24fr 40fr 24fr/24fr 40fr 24fr}.weapon-crosshair.native-rocket>i:nth-child(1){grid-area:1/1}.weapon-crosshair.native-rocket>i:nth-child(2){grid-area:1/3}.weapon-crosshair.native-rocket>i:nth-child(3){grid-area:3/1}.weapon-crosshair.native-rocket>i:nth-child(4){grid-area:3/3}.weapon-crosshair.native-scope{left:50%;top:50%;width:calc(420 * 100vw / 640);height:calc(420 * var(--screen-h) / 448);border:0;border-radius:0;box-shadow:none;display:grid;grid-template:1fr 1fr/1fr 1fr}.weapon-crosshair.native-scope.camera{width:calc(512 * 100vw / 640);height:calc(384 * var(--screen-h) / 448)}.weapon-crosshair:is(.native-scope,.native-site,.native-rocket)>i{display:block;background:var(--scope-image) 0 0/100% 100% no-repeat}.weapon-crosshair:is(.native-scope,.native-site,.native-rocket)>i:nth-child(2){transform:scaleX(-1)}.weapon-crosshair:is(.native-scope,.native-site,.native-rocket)>i:nth-child(3){transform:scaleY(-1)}.weapon-crosshair:is(.native-scope,.native-site,.native-rocket)>i:nth-child(4){transform:scale(-1)}.weapon-crosshair.site{left:50%;top:50%;width:calc(88 * 100vw / 640);height:calc(88 * var(--screen-h) / 448);border:0;border-radius:0;box-shadow:none;background:linear-gradient(#fffc,#fffc) center/2px 100% no-repeat,linear-gradient(#fffc,#fffc) center/100% 2px no-repeat;opacity:.6}.weapon-crosshair.scope:before{content:"";position:absolute;top:0;left:50%;height:100%;width:1px;background:#111}
+
+
+.wanted-status{position:absolute;right:28px;top:175px;text-align:right;color:#f4da78;text-shadow:1px 2px 2px #000;pointer-events:none}.wanted-stars{display:block;letter-spacing:3px;font-size:25px}.wanted-stars b{font-weight:inherit;color:#f4da78}.wanted-stars i{font-style:normal;color:#1b1b1b;-webkit-text-stroke:1px #6d6d6d}.wanted-status small{display:block;color:#eee8d3;font:11px/1.6 sans-serif}.wanted-status.searching .wanted-stars{color:#b4c8df}.wanted-status[hidden]{display:none}
+
+.paused .wanted-status{visibility:hidden}
+/* The pause menu covers the HUD: the radar goes too (the map cannot open while paused), or on a phone, where it stands
+   top left over the menu's first lines, it would take their taps. */
+.paused .native-navigation,.paused .radar-altimeter,.paused .radar-altimeter-mark{visibility:hidden}
+.stat-update{position:absolute;left:4%;top:4%;padding:8px 12px;background:rgba(0,0,0,.7);color:#eee8d0;font-weight:bold;font-size:15px;min-width:180px}
+.stat-update .stat-bar{margin-top:6px;height:8px;background:#2a2f2a}.stat-update .stat-bar i{display:block;height:100%;background:#b4b4b4}
+.help-box{position:absolute;left:4%;top:4%;max-width:calc(min(380px,60vw) * var(--help-width,1));padding:10px 12px;background:rgba(0,0,0,.7);color:#eee8d0;font-weight:bold;font-size:15px;line-height:1.3;white-space:pre-line}
+@media(max-width:900px){.help-box{font-size:11px}}
+
+/* The script's mission clock and counters (CHud::DrawMissionTimers is unreversed; placement authored). */
+.mission-timers{position:absolute;right:4.6%;top:228px;min-width:250px;font-family:Impact,'Arial Narrow',sans-serif;font-size:24px;letter-spacing:1px;pointer-events:none;-webkit-text-stroke:2px #000;paint-order:stroke fill}.mission-timers[hidden]{display:none}.timer-row{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:4px}.timer-value{color:rgb(225,225,225)}.timer-bar{width:90px;height:13px;border:3px solid #000;background:rgba(0,0,0,.5)}.timer-bar i{display:block;height:100%}.widescreen .mission-timers,.paused .mission-timers{visibility:hidden}
+/* CHud's other big messages (nativeHudBigMessages): CFont edge 2 in black. The mission title is gold pricedown at the
+ * bottom right; the odd-job styles are centred. */
+.hud-big{position:absolute;left:50%;transform:translateX(-50%) scaleX(var(--stretch,1));transform-origin:50% 0;width:max-content;text-align:center;line-height:1;white-space:normal;-webkit-text-stroke:2px #000;paint-order:stroke fill;pointer-events:none;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:rgb(144,98,16)}
+.hud-big[hidden]{display:none}
+.mission-title{left:auto;right:calc(20 / 640 * 100%);bottom:calc(115 / 448 * 100%);transform:scaleX(var(--stretch,1));transform-origin:100% 100%;text-align:right;white-space:nowrap;font-family:Impact,'Arial Narrow',sans-serif;font-weight:400}
+.oddjob-title{top:calc(140 / 448 * 100%);transform:translate(-50%,-100%) scaleX(var(--stretch,1));transform-origin:50% 100%}
+
+.light-blue-top{top:calc(60 / 448 * 100%);font-family:Impact,'Arial Narrow',sans-serif;font-weight:400;color:rgb(172,203,241)}
+.middle-smaller{top:calc(155 / 448 * 100%)}
+.white-middle-smaller{top:calc(217 / 448 * 100%);color:rgb(225,225,225)}
+.paused .hud-big{visibility:hidden}
+/* CMenuSystem's script menus: DrawWindow's black box at 190, the gothic title, the rows in the subtitles font with an
+ * edge of 2 (the drop shadow CFont gives them). */
+.script-menus{position:absolute;inset:0;pointer-events:none}
+.credits{position:absolute;inset:0;overflow:hidden;pointer-events:none}.credits[hidden]{display:none}
+.credits-roll{position:absolute;left:0;right:0;top:0;will-change:transform}
+.credit{position:absolute;left:4%;right:4%;text-align:center;line-height:1;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:rgba(210,210,210,.82);text-shadow:1px 1px 0 #000}
+.credit.heading{color:#fff}
+.script-menus[hidden]{display:none}
+.script-menu-box{position:absolute;background:rgba(0,0,0,.745)}
+.script-menu-title{position:absolute;font-family:Unifraktur,Georgia,serif;font-weight:700;line-height:1;white-space:nowrap;-webkit-text-stroke:2px #000;paint-order:stroke fill}
+.script-menu-text{position:absolute;width:max-content;white-space:nowrap;line-height:1;font-family:'Arial Black',Arial,sans-serif;font-weight:900;text-shadow:2px 2px 0 #000}
+.script-menu-cell{position:absolute}
+.paused .script-menus{visibility:hidden}
+/* Touch controls (src/input/TouchControls.ts): a floating stick on the left, camera drag on the right, buttons round the right thumb. */
+/* A phone's page never zooms: a pinch or a double tap on a menu would scale the whole game (Safari zooms whatever the
+   viewport says), and a long press would select the menu's words or offer to save its pictures. Lists still scroll. */
+html.touch{touch-action:pan-x pan-y}.touch .game-ui{-webkit-user-select:none;-webkit-touch-callout:none}
+.touch-controls{position:absolute;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.touch-controls[hidden],.game-ui.paused .touch-controls{display:none}
+/* CHud::Draw's layer (the money, clock, weapon and radar) is drawn before DoFade, which covers it. A touch screen raises
+ * it, and the touch buttons, over the fade so they can be tapped, so there they go with the screen as it fades: a phone
+ * held black while the opening loads shows the title card or Loading on its own, not a HUD and buttons over nothing.
+ * The pause button stays, for a long wait. */
+.touch .game-ui :is(.status,.native-navigation,.touch-controls>:not(.touch-top),.touch-top>:not(.pause)){transition:opacity var(--fade-ms,0ms) linear}
+.touch .game-ui.screen-faded :is(.status,.native-navigation,.touch-controls>:not(.touch-top),.touch-top>:not(.pause)){opacity:0}
+/* A keyboard being played on a touch screen: the buttons, the stick and the steering question give way to the keys; the
+   pause and camera buttons stay, and the right side still takes a look drag. */
+.touch-controls.keys :is(.touch-buttons,.touch-context,.touch-stick,.touch-steering-choice){visibility:hidden}
+/* The port's LOOK region is the whole screen under the widgets, and its PED_MOVE region (where a thumb takes the stick)
+   the bottom left: on a phone x 0 to 240 and y 248 down on its 640×448 screen, on a tablet less (TouchControls'
+   portLayoutFrame). */
+.touch-look{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.touch-stick-zone{position:absolute;left:0;top:calc(env(safe-area-inset-top,0px) + var(--touch-stick-top,248) / 448 * var(--touch-safe-h));bottom:0;width:calc(env(safe-area-inset-left,0px) + var(--touch-stick-w,240) / 640 * var(--touch-safe-w));pointer-events:auto;touch-action:none}
+/* The ring and knob follow the stick's travel (TouchControls' portStickTravel): the knob its radius across. */
+.touch-stick{--stick-r:56px;position:absolute;width:calc(var(--stick-r) * 2 + 16px);height:calc(var(--stick-r) * 2 + 16px);margin:calc(-8px - var(--stick-r)) 0 0 calc(-8px - var(--stick-r));border-radius:50%;background:#0003;border:2px solid #fff6;pointer-events:none}
+.touch-stick[hidden]{display:none}
+.touch-stick-knob{position:absolute;left:calc(var(--stick-r) / 2 + 8px);top:calc(var(--stick-r) / 2 + 8px);width:var(--stick-r);height:var(--stick-r);border-radius:50%;background:#fffa;box-shadow:0 1px 4px #0008}
+/* The buttons stand where the iOS and Android port's layout file for the device puts its widgets (TouchControls'
+ * PORT_LAYOUTS): each centred at its place on the port's 640×448 screen laid over the safe area, and as big as its
+ * size on the 640, the width, as the port keeps a button round (the settings' button size scales it). The port knew no
+ * phone wider than 16:9 (it ran letterboxed on one), so a wider screen sizes them as a 16:9 one its height would. */
+:root{--touch-b:calc(clamp(44px,14.5vmin,64px) * var(--touch-scale,1));--touch-right:max(12px,env(safe-area-inset-right));
+ --touch-safe-w:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));--touch-safe-h:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ --touch-size-w:min(var(--touch-safe-w),var(--touch-safe-h) * 16 / 9);
+ /* The buttons' columns on the port's screen: right of the innermost's left edge (its place less its radius). */
+ --touch-cluster:calc((640 - var(--touch-inner,501)) / 640 * var(--touch-safe-w) + var(--touch-inner-r,24) / 640 * var(--touch-size-w) * var(--touch-scale,1) + env(safe-area-inset-right,0px))}
+.touch-buttons{position:absolute;inset:0;pointer-events:none}
+/* Placed by its corner half a button up and left of its centre (not by a transform), so the editor's resize grows it
+   about its own centre. */
+.touch-buttons .touch-button{position:absolute;--d:max(40px,calc(var(--r,24) * 2 / 640 * var(--touch-size-w) * var(--touch-scale,1)));width:var(--d);height:var(--d);
+ left:calc(env(safe-area-inset-left,0px) + var(--x,0) / 640 * var(--touch-safe-w) - var(--d) / 2);top:calc(env(safe-area-inset-top,0px) + var(--y,0) / 448 * var(--touch-safe-h) - var(--d) / 2)}
+.touch-button{pointer-events:auto;touch-action:none;width:var(--touch-b);height:var(--touch-b);border-radius:50%;border:2px solid #ffffff6e;background:#00000052;color:#fffffff0;font:600 clamp(10px,3vmin,12px)/1 system-ui,sans-serif;text-shadow:0 1px 2px #000;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.touch-button>svg{width:56%;height:56%;fill:currentColor;filter:drop-shadow(0 1px 1px #000a)}
+.touch-button[hidden]{display:none}
+.touch-button.on{background:#ffffffc7;color:#111;text-shadow:none}.touch-button.on>svg{filter:none}
+/* The iOS port's widget art (touchWidgetArt.ts): the texture is the whole button, its own black ring round a white
+   symbol, drawn white and, while held, multiplied by CWidgetButton::Update's 0x99CC99 (the mask keeps the tint to the art). */
+.touch-button.art,.touch-button.art.on{background:none;border:none;text-shadow:none}
+.widget-art{position:absolute;inset:0;pointer-events:none;isolation:isolate;--widget-size:calc(var(--widget-columns)*100%) calc(var(--widget-rows)*100%);
+ --widget-at:calc(var(--cell-x)*100%/(var(--widget-columns) - 1)) calc(var(--cell-y)*100%/(var(--widget-rows) - 1));
+ background:var(--widget-atlas) no-repeat;background-size:var(--widget-size);background-position:var(--widget-at)}
+.widget-art::after{content:'';position:absolute;inset:0;background:#99cc99;mix-blend-mode:multiply;opacity:0;
+ -webkit-mask:var(--widget-atlas) no-repeat;-webkit-mask-size:var(--widget-size);-webkit-mask-position:var(--widget-at);
+ mask:var(--widget-atlas) no-repeat;mask-size:var(--widget-size);mask-position:var(--widget-at)}
+.touch-button.on .widget-art::after{opacity:1}
+.help-key .widget-art{position:relative;display:inline-block;inset:auto;width:1.5em;height:1.5em;vertical-align:-.45em;margin-right:.25em}
+.touch-button.fire{border-color:#ff8a7ab0}.touch-button.gas{border-color:#9be0a4c0}.touch-button.nitro{border-color:#7fc8ffc0}
+/* A cutscene: no stick or camera drag, and Skip in the top right corner (SKIP_CUTSCENE). */
+.touch-controls[data-mode=cutscene] .touch-stick-zone,.touch-controls[data-mode=cutscene] .touch-look{display:none}
+.touch-buttons .touch-button.skip{width:auto;min-width:72px;height:44px;border-radius:22px;padding:0 18px;font-size:15px;
+ left:calc(env(safe-area-inset-left,0px) + var(--x,0) / 640 * var(--touch-safe-w));top:calc(env(safe-area-inset-top,0px) + var(--y,0) / 448 * var(--touch-safe-h));transform:translate(-50%,-50%)}
+/* Arrow steering (the port's default): its two big arrows, VEHICLE_STEER_LEFT and _RIGHT, take the stick's place. */
+.touch-controls[data-mode=vehicle][data-steering=arrows] .touch-stick-zone{display:none}
+/* The HUD's weapon icon takes a tap over the touch layer (TouchControls: next weapon, a swipe left the one before). */
+.touch .status{z-index:5}.touch .weapon-slot{pointer-events:auto;touch-action:none;cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.touch-button.small{width:auto;min-width:44px;height:36px;border-radius:18px;padding:0 12px}
+.touch-top{position:absolute;top:calc(var(--touch-radar-top) + var(--touch-radar) + 8px);left:var(--touch-radar-left);display:flex;gap:8px;pointer-events:none}
+/* The 40-pixel buttons (pause and camera, the context pills, Yes and No) take a touch 4 pixels round them as well, as a
+   phone's guidelines ask of a target (44 points, 48 dp), without being drawn larger: their 8-pixel gaps are just met,
+   and the pad's round buttons, which stand closer, keep their own edges. */
+.touch-top .touch-button,.touch-context .touch-button{position:relative}
+:is(.touch-top,.touch-context) .touch-button::after,.touch-buttons :is(.reply-yes,.reply-no)::after{content:'';position:absolute;inset:-6px;border-radius:inherit}
+/* A widget drawn with its art has no border, so its reach is measured from the drawn edge: the same 4 pixels past it. */
+.touch-button.art::after{inset:-4px}
+.touch-button.small.pause,.touch-button.small.camera{min-width:0;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center}.touch-button svg{width:55%;height:55%;fill:currentColor}
+/* The iOS and Android port's HUD: the radar in the top left corner (the left thumb has the bottom left), bigger than the
+ * PC's, a tap on it opening the map; the help and stat boxes sit beside it, the altimeter down its left edge. */
+:root{--touch-radar:clamp(64px,24vmin,116px);--touch-radar-top:max(10px,env(safe-area-inset-top));--touch-radar-left:calc(max(8px,env(safe-area-inset-left)) + 12px)}
+.touch .native-navigation{--radar:var(--touch-radar);left:var(--touch-radar-left);top:var(--touch-radar-top);bottom:auto;touch-action:manipulation;z-index:5}
+.help-key{white-space:nowrap}.help-key.pad{display:inline-block;min-width:1.45em;height:1.45em;padding:0 .2em;line-height:1.3em;text-align:center;vertical-align:-.1em;box-sizing:border-box;border:1.5px solid currentColor;border-radius:.75em;background:#000000a6;font-weight:900}.help-key svg{display:inline-block;width:1.5em;height:1.5em;margin:0 .25em 0 0;padding:.2em;vertical-align:-.45em;box-sizing:border-box;border:1.5px solid #ffffff8c;border-radius:50%;background:#0000005c;fill:currentColor}
+.touch .help-box,.touch .stat-update{left:calc(var(--touch-radar-left) + var(--touch-radar) + 14px);top:var(--touch-radar-top);max-width:min(calc(380px * var(--help-width,1)),calc(100vw - var(--touch-radar-left) - var(--touch-radar) - 260px))}
+/* A phone's help text, which names the touch buttons, sized for the screen's height as the subtitles are, rather than
+   the narrow window's 11 pixels: 14 on a phone held sideways, 16 on an iPad. */
+.touch .help-box{font-size:clamp(13px,calc(3.6 * var(--screen-h) / 100),16px)}
+.touch .radar-altimeter{left:max(4px,env(safe-area-inset-left));width:6px;top:var(--touch-radar-top);bottom:auto;height:var(--touch-radar)}
+.touch .radar-altimeter-mark{left:max(1px,env(safe-area-inset-left));width:12px;bottom:calc(var(--screen-h) - var(--touch-radar-top) - var(--touch-radar) + var(--height) / 76 * var(--touch-radar) - 1px)}
+/* Between the radar's column and the buttons, halfway down: clear of the money and the bars above them. */
+.touch-steering-choice{--free-left:calc(var(--touch-radar-left) + var(--touch-radar) + 12px);--free:calc(100vw - var(--touch-cluster) - var(--free-left) - 12px);position:absolute;left:calc(var(--free-left) + var(--free) / 2);top:50%;transform:translate(-50%,-50%);padding:14px 18px;border-radius:12px;background:#0b110ce6;border:1px solid #ffffff40;text-align:center;pointer-events:auto;width:max-content;max-width:var(--free)}
+.touch-steering-choice[hidden]{display:none}.touch-steering-choice p{margin:0 0 12px;font:600 16px/1.3 system-ui,sans-serif;color:#ede8d3}
+.touch-steering-choice div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.touch-steering-choice .touch-button.small{height:42px;border-radius:21px;padding:0 16px;font-size:14px}
+.touch-context{position:absolute;right:calc(var(--touch-cluster) + 8px);top:calc(env(safe-area-inset-top,0px) + var(--touch-row,246) / 448 * var(--touch-safe-h) - 17px);display:flex;gap:8px;pointer-events:none}
+.touch-context .touch-button.small{height:40px;border-radius:20px;padding:0 16px;background:#b8902acc;border-color:#ffe9a8;font-size:14px}
+.touch-rotate{display:none;position:absolute;inset:0;z-index:6;place-content:center;justify-items:center;gap:16px;padding:24px;background:#0b110cd9;pointer-events:auto;text-align:center}
+.touch-rotate p{margin:0;font:600 20px/1.3 system-ui,sans-serif;color:#ede8d3;text-shadow:0 1px 2px #000}
+.touch-rotate p::before{content:'';display:block;width:44px;height:72px;margin:0 auto 18px;border:3px solid #ede8d3;border-radius:8px;animation:touch-rotate 2.4s ease-in-out infinite}
+@keyframes touch-rotate{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){.touch-rotate p::before{animation:none;transform:rotate(-90deg)}}
+/* Upright, a phone gets the card until it turns. */
+@media(orientation:portrait) and (max-width:600px){.touch-rotate:not(.dismissed){display:grid}}
+/* On a touch screen the key hints and the desktop-only readouts give way to the controls, and the HUD text the
+ * original sets in the bottom right corner (area and vehicle names, the mission title and timers) moves left of the buttons. */
+.touch .onboarding{display:none}
+/* Edge to edge on a notched phone (viewport-fit=cover): the HUD's text and the menus keep out of the safe-area insets. */
+.touch .status{right:max(4.6%,calc(env(safe-area-inset-right) + 10px));top:max(4.3%,calc(env(safe-area-inset-top) + 6px))}
+.touch .wanted-status,.touch .weapon-readout{right:calc(28px + env(safe-area-inset-right))}
+.touch .wanted-status{top:calc(var(--status-bottom,175px) + 6px)}
+/* In a vehicle the port's horn stands at the right edge under the status: the stars end left of it. */
+.touch .game-ui.in-vehicle .wanted-status{right:calc(env(safe-area-inset-right,0px) + 54 / 640 * var(--touch-safe-w))}
+/* The trip skip's icon is a button over the touch layer. */
+/* Flying, the instruments' one line hangs under the clock, money and bars, centred in the room between the pause and
+ * camera buttons and the cluster. */
+.touch .flight-instruments{--free-left:calc(var(--touch-radar-left) + 100px);top:calc(var(--status-bottom,76px) + 6px);left:calc(var(--free-left) + (100vw - var(--touch-cluster) - var(--free-left)) / 2);max-width:calc(100vw - var(--touch-cluster) - var(--free-left) - 12px);padding:4px 10px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The shortest screens (an iPhone SE sideways) have no room for the context pills' full height and gap between the
+ * buttons and the weapon icon's ammo: they come down a little and slimmer. */
+@media(max-height:360px){.touch-context .touch-button.small{height:34px;border-radius:17px}}
+/* The radio's name stands top centre, where on a phone the help box (moved right of the radar) reaches: while help shows,
+   the name drops under the top strip, centred between the radar's column and the buttons. */
+.touch .game-ui:has(.help-box:not([hidden])) .radio-name{--free-left:calc(var(--touch-radar-left) + var(--touch-radar) + 12px);top:calc(var(--status-bottom,76px) + 6px);left:calc(var(--free-left) + (100vw - var(--touch-cluster) - var(--free-left)) / 2)}
+/* Flying, the readout stands there: the name goes under it. */
+.touch .game-ui.flying:has(.help-box:not([hidden])) .radio-name{top:calc(var(--status-bottom,76px) + 40px)}
+/* Adjusting the layout (the touch settings' Adjust controls): the held game dimmed and the rest of the HUD gone, a
+ * layout's every button outlined to be dragged, and the bar of layouts, Reset and Done at the top. */
+.touch-controls.editing{background:#000000a8}
+.game-ui:has(> .touch-controls.editing) > :not(.touch-controls){visibility:hidden}
+.touch-controls.editing .touch-stick-zone,.touch-controls.editing .touch-look,.touch-controls.editing .touch-top,.touch-controls.editing .touch-context,.touch-controls.editing .touch-button:is(.look-left,.look-right),.touch-controls.editing .touch-steering-choice{display:none}
+.touch-controls.editing .touch-buttons .touch-button,.touch-controls.editing .touch-button.steer-left,.touch-controls.editing .touch-button.steer-right{outline:2px dashed #ffffffa0;outline-offset:3px}
+.touch-adjust{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:#101713e6;color:#eee8d3;pointer-events:auto;font:13px/1.3 system-ui,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px)}
+.touch-adjust p{margin:0}.touch-adjust div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.touch-adjust .touch-button.small[aria-pressed=true]{background:#ffffffc7;color:#111;text-shadow:none}
+.touch-adjust .touch-adjust-size{align-items:center}.touch-adjust .touch-adjust-size[hidden]{display:none}.touch-adjust-size output{min-width:3.2em;font-variant-numeric:tabular-nums}
+.touch-controls.editing .touch-button.selected{outline:2px solid #f2cf63}
+.touch-settings .touch-adjust-open{margin:6px 0 4px;padding:8px 14px;font:14px system-ui,sans-serif;color:#ede8d3;background:#243129;border:1px solid #77836d}
+/* A script menu on a touch screen: its box and lines take taps over the touch layer (a tap lights a line, another
+ * chooses it), and its arrows, Back and Select sit under the left thumb, clear of the menu, while the stick has nothing
+ * to walk. */
+/* The touch layer stays over it (later, at the same height): its buttons and the pause keep their taps, and with the
+ * stick and the camera drag gone the rest falls through to the menu. */
+.touch .script-menus{z-index:4}.touch .script-menu-box,.touch .script-menu-text,.touch .script-menu-cell{pointer-events:auto;cursor:pointer;touch-action:none}
+.touch-controls[data-menu=on] .touch-context{right:auto;top:auto;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;max-width:45vw}
+.touch-controls[data-menu=on] .touch-stick-zone,.touch-controls[data-menu=on] .touch-look,.touch-controls[data-menu=on] .touch-button.camera{display:none}
+/* A script menu up, its Select and Back stand alone under the right thumb (the port's store widgets). */
+.touch-controls[data-menu=on] .touch-buttons>.touch-button:not(.store-accept):not(.store-cancel){display:none}
+.touch-controls[data-rhythm=on] .touch-buttons>.touch-button:not([class*=rhythm-]){display:none}
+.touch .trip-skip{pointer-events:auto;z-index:5;touch-action:none;cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* Subtitles centre in the room left of the buttons rather than running under them; a widescreen scene, with only Skip
+ * up, keeps them across the screen. */
+.touch body:not(.widescreen) .prompt{left:calc((100vw + env(safe-area-inset-left) - var(--touch-cluster)) / 2);width:max-content;max-width:calc(100vw - env(safe-area-inset-left) - var(--touch-cluster) - 36px)}
+/* Steering by the port's arrows, bottom left, the subtitle stands between them (to the right arrow's edge) and the buttons. */
+.touch body:not(.widescreen) .game-ui:has(> .touch-controls[data-mode=vehicle][data-steering=arrows]) .prompt{--arrows:calc(env(safe-area-inset-left,0px) + var(--touch-arrows-x,99) / 640 * var(--touch-safe-w) + var(--touch-arrows-r,29) / 640 * var(--touch-size-w) * var(--touch-scale,1));
+ left:calc((100vw + var(--arrows) - var(--touch-cluster)) / 2);max-width:calc(100vw - var(--arrows) - var(--touch-cluster) - 24px)}
+.touch .menu-backdrop{padding-left:max(6vw,calc(env(safe-area-inset-left) + 16px));padding-right:max(6vw,calc(env(safe-area-inset-right) + 16px))}
+.touch .arsenal{left:max(4vw,16px,env(safe-area-inset-left));right:max(4vw,16px,env(safe-area-inset-right))}
+/* A phone held sideways is short: the pause menu drops its second title and tightens, so its options and the touch
+ * settings fit. */
+@media(max-height:420px){.menu-location{display:none}.menu h1{font-size:34px}.setting{margin-bottom:6px;font-size:11px;letter-spacing:3px}
+ .menu-backdrop{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:12px}.menu-actions{gap:10px;margin-top:8px}.menu button{font-size:17px}}
+/* A finger's tap gets no browser flash (Android's box, even round the round radar, iOS's grey wash): the touch buttons
+ * light themselves (.on), and the menus' buttons answer while pressed, as hover no longer does on a touch screen. */
+html.touch{-webkit-tap-highlight-color:transparent}
+.touch .menu button:active:not(:disabled){color:#b2ca86}.touch .arsenal button:active{background:#637b47;color:white}
+/* Subtitles a phone can read: a narrow window's 12 px is three percent of a sideways phone's height; on a touch screen
+ * they follow the height instead, as the original's text scales with the screen, from 13 to 16 px. */
+.touch .prompt{font-size:clamp(13px,calc(4 * var(--screen-h) / 100),16px);line-height:1.3}
+/* Hover only where a pointer hovers: a finger's tap leaves :hover on what it touched, which would keep a closed page's
+ * button and a weapon it did not choose lit as if chosen. */
+@media(hover:hover){.menu button:hover:not(:disabled){color:#b2ca86}.arsenal button:hover{background:#637b47;color:white}}
+/* A phone or a small tablet sideways: the open page (Brief, Controls, Display, Audio) stands beside the menu's list in its own
+ * scrolling column, as the port's menu shows its settings, rather than under it, past the bottom of the screen. */
+@media(max-height:550px) and (orientation:landscape){
+ .touch .menu:has(> :is(.brief-panel,.controls-panel,.audio-panel,.display-panel):not([hidden])){display:grid;grid-template-columns:minmax(170px,34%) minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:clamp(16px,3vw,32px);align-items:start;width:100%;max-width:none;height:100%;overflow:hidden;padding-right:0}
+ .touch .menu:has(> :is(.brief-panel,.controls-panel,.audio-panel,.display-panel):not([hidden]))>*{grid-column:1;min-width:0}
+ .touch .menu>:is(.brief-panel,.controls-panel,.audio-panel,.display-panel):not([hidden]){grid-column:2;grid-row:1/-1;align-self:start;width:auto;max-height:100%;box-sizing:border-box;margin:0;overflow:auto;overscroll-behavior:contain;padding:8px 16px;border-radius:10px;background:rgba(10,21,19,.8)}
+ .touch .menu:has(> :is(.brief-panel,.controls-panel,.audio-panel,.display-panel):not([hidden])) .setting{letter-spacing:2px}
+ .touch .menu-actions button[aria-expanded=true]{color:#b2ca86}
+}
+/* What the game keeps on the device (ui/storagePanel.ts), under the settings. */
+.storage-settings{margin-top:14px;max-width:360px}.storage-settings small{display:block;font-size:12px;line-height:1.5;color:#c3c9bb;margin:2px 0 8px}
+.menu .storage-settings button{margin:0 0 4px;padding:8px 14px;font:14px system-ui,sans-serif;color:#ede8d3;background:#243129;border:1px solid #77836d;text-shadow:none}
+.menu .storage-settings button:disabled{opacity:.6}
+/* The pause menu's Controls panel: on a touch screen the key list gives way to the touch settings. */
+.touch .controls-panel>p:not(.touch-settings){display:none}
+.touch-settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;max-width:360px;font-size:14px}
+.touch-settings select,.touch-settings input[type=range]{flex:0 0 52%;font:inherit;color:#ede8d3;background:#243129;border:1px solid #77836d;padding:6px;accent-color:#a4ba80}
+.touch-settings small{display:block;font-size:12px;color:#c3c9bb;max-width:360px}
+/* The menus' key and mouse hints mean nothing to a finger; a short screen gives the arsenal's list the room. */
+.touch .arsenal kbd,.touch .world-map-panel kbd,.touch .arsenal-help{display:none}
+kbd{font:inherit}
+@media(max-height:500px){.arsenal{inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));padding:12px 18px}
+ .arsenal small,.arsenal header p{display:none}.arsenal h2{font-size:24px;margin:0}.arsenal-actions{margin:10px 0}.arsenal input,.arsenal button{padding:8px 12px}.arsenal-grid h3{margin:6px 0}}
+.touch .location,.touch .vehicle-name,.touch .mission-title,.touch .mission-timers{right:calc(var(--touch-cluster) + 12px)}
+/* The light blue message at the top (MISSION FAILED!, a race's lap): its native place, 60 down of 448, meets a phone's
+ * money and health, which stand larger against its height; on a touch screen it comes down to under them when they
+ * reach lower. */
+.touch .light-blue-top{top:max(calc(60 / 448 * 100%),calc(var(--status-bottom,0px) + 4px))}
+/* A mission's timer and counters on a touch screen: the desktop's 228 px down is the middle of a sideways phone, over
+ * CJ. They hang just under the money and health instead (where the original draws them, under the HUD), left of the
+ * buttons, at a size by the screen's height. */
+.touch .mission-timers{top:calc(var(--status-bottom,76px) + 6px);font-size:clamp(14px,calc(5 * var(--screen-h) / 100),24px);min-width:min(250px,34vw)}
+.touch .mission-timers .timer-bar{width:clamp(60px,calc(14 * var(--screen-h) / 100),90px);height:clamp(8px,calc(2.4 * var(--screen-h) / 100),13px)}
+/* The HUD's words are sized on the original's 448-line screen, by the screen's height. A tablet played upright is
+   taller than that screen is wide: its words go by the 640-wide screen the width fits (448/640 of it), as a
+   letterboxed screen would, not by the height that would make an area's name half the screen across. */
+@media(orientation:portrait){.touch{--hud-h:70vw}}
