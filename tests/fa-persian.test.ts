@@ -7,6 +7,7 @@ import {
   isPersianEnabled,
   isSpcBank,
   persianTextFor,
+  persianZoneText,
   playPersianDubForSample,
   prefetchPersianDubForSample,
   setDictionary,
@@ -70,6 +71,48 @@ describe('GTAIR Persian layer', () => {
       expect(text.length, key).toBeGreaterThan(0);
       expect(hasPersian(text), key).toBe(true);
     }
+  });
+  test('v2.7: the merged web-gta-persian dictionary covers far beyond the intro', () => {
+    // gxtFa is web-gta-persian's full GXT dictionary (MAIN + mission tables),
+    // flattened to hash -> Persian; zones are its zone-name table.
+    expect(Object.keys(fa.gxtFa ?? {}).length).toBeGreaterThanOrEqual(800);
+    expect(Object.keys(fa.zones ?? {}).length).toBeGreaterThanOrEqual(150);
+    // subtitlesByText gained web-gta-persian's by-English entries (was 92).
+    expect(Object.keys(fa.subtitlesByText).length).toBeGreaterThanOrEqual(120);
+    for (const [hash, text] of Object.entries(fa.gxtFa ?? {})) {
+      expect(Number(hash), hash).toBeGreaterThan(0);
+      expect(hasPersian(text), hash).toBe(true);
+    }
+  });
+  test('v2.7: a key with no by-key entry resolves through the gxtFa hash dictionary', () => {
+    // SAVE is a MAIN key with no fa.json subtitles/ui entry; its hash is in gxtFa.
+    expect(persianTextFor('SAVE', 'anything')).toContain('ذخیره بازی');
+    expect(persianTextFor('SAVE', 'anything')).toContain('۶ ساعت');
+  });
+  test('v2.7: the by-key intro translation wins over the gxtFa hash entry (dub match)', () => {
+    // INT1_AA exists in BOTH: fa.json's version is translated to match the real
+    // Persian dub audio ("جنس خالصه"), web-gta-persian's hash entry is a different
+    // translation from the English ("اصه"). The by-key entry must win so the
+    // subtitle stays in sync with what CJ actually says.
+    const text = persianTextFor('INT1_AA', "You know me. It's not cut. Keep the value in it. Keep it real.");
+    expect(text).toContain('جنس خالصه');
+    expect(text).not.toContain('اصه');
+  });
+  test('v2.7: zone labels resolve to Persian names', () => {
+    expect(persianZoneText('SAN_AND')).toBe('سن آندریاس');
+    expect(persianZoneText('san_and')).toBe('سن آندریاس');
+    expect(persianZoneText('NO_SUCH_ZONE')).toBeUndefined();
+  });
+  test('v2.7: Vazirmatn Bold/Regular ship in public/fonts and are the default UI font', () => {
+    expect(readFileSync('public/fonts/Vazirmatn-Bold.woff2').subarray(0, 4).toString('ascii')).toBe('wOF2');
+    expect(readFileSync('public/fonts/Vazirmatn-Regular.woff2').subarray(0, 4).toString('ascii')).toBe('wOF2');
+    const css = readFileSync('src/style.css', 'utf8');
+    expect(css).toContain("font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Regular.woff2')");
+    expect(css).toContain("font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Bold.woff2')");
+    expect(css).toContain('font-family:Vazirmatn,Arial,Helvetica,sans-serif');
+    // The old variable-font subset (fa/fonts) is gone; there must be exactly one Vazirmatn family.
+    expect(css).not.toContain('fa/fonts');
+    expect(readFileSync('index.html', 'utf8')).not.toContain('fa/fonts/vazirmatn');
   });
   test('dub samples follow the script-audio enum (INT1_AA = 20000)', () => {
     expect(dubEntryForSample(20000)?.key).toBe('INT1_AA');

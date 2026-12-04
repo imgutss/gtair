@@ -6,14 +6,8 @@
  * binary-searches the sorted hashes. Strings are GXT characters, turned to text by GxtCharToUTF8's table. */
 import {requireAsset} from './binary';
 import {persianTextFor} from '../fa/persian';
-
-const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^c>>>1:c>>>1;t[n]=c>>>0;}return t;})();
-/** CKeyGen::GetUppercaseKey: the JAM CRC of the key in upper case. */
-export function gxtKeyHash(key:string){
- let c=0xffffffff;
- for(const ch of key.toUpperCase())c=CRC_TABLE[(c^ch.charCodeAt(0))&255]^c>>>8;
- return c>>>0;
-}
+import {gxtKeyHash} from './gxtKeyHash';
+export {gxtKeyHash};
 /** GxtCharToUTF8's table: the font's accented letters above 0x7F, and three ASCII codes the font draws differently. */
 const GXT_CHARS:Readonly<Record<number,string>>={0xb1:'´',0xaf:'¿',0x80:'À',0x81:'Á',0x82:'Â',0x83:'Ä',0x84:'Æ',0x85:'Ç',0x86:'È',0x87:'É',
  0x88:'Ê',0x89:'Ë',0x8a:'Ì',0x8b:'Í',0x8c:'Î',0x8d:'Ï',0xad:'Ñ',0x8e:'Ò',0x8f:'Ó',0x90:'Ô',0x91:'Ö',0x92:'Ù',0x93:'Ú',0x94:'Û',0x95:'Ü',

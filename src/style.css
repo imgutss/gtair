@@ -3,7 +3,9 @@
  * which never scrolls, never hides them: vh would lay the HUD out for a taller screen than the one shown. */
 :root{--screen-h:100vh}@supports(height:100dvh){:root{--screen-h:100dvh}}
 @font-face{font-family:Unifraktur;src:url('/fonts/UnifrakturCook-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
-:root{font-family:Arial,Helvetica,sans-serif;color:#eee9d8;background:#151d19;font-synthesis:none}
+@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+:root{font-family:Vazirmatn,Arial,Helvetica,sans-serif;color:#eee9d8;background:#151d19;font-synthesis:none}
 *{box-sizing:border-box}html,body{overscroll-behavior:none}body{margin:0;overflow:hidden}button{font:inherit}button:focus-visible{outline:2px solid #c0d394;outline-offset:7px}[hidden]{display:none!important}
 #app,.world{width:100vw;height:100dvh;display:block}.world{outline:none;position:absolute;inset:0;touch-action:none}
 .game-ui{position:absolute;inset:0;pointer-events:none;overflow:hidden;user-select:none}

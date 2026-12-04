@@ -7,6 +7,7 @@ import {scriptTextSuppressed} from './nativeScriptTextTokens';
 import {hasPersian} from '../fa/persian';
 import {scriptFontLineHeight,scriptFontBackgroundBounds,scriptRasterLayout,scriptFontAdvance} from './nativeScriptFontLayout';
 import {scriptWindowHeaderLine} from './nativeScriptWindow';
+import {HUD_COLOURS,HUD_COLOUR_BLACK,HUD_COLOUR_CREAM,HUD_COLOUR_DARK_BLUE,HUD_COLOUR_GREEN,HUD_COLOUR_LIGHT_GRAY,HUD_COLOUR_PURPLE,HUD_COLOUR_RED} from './nativeHudColours';
 /* CHud::DrawScriptText: the script's DISPLAY_TEXT lines and DRAW_RECT boxes for the frame, in two passes. CHud::Draw
  * draws the ones marked SET_TEXT_DRAW_BEFORE_FADE (and SET_SPRITES_DRAW_BEFORE_FADE) under the screen fade; DoFade
  * covers them; CHud::DrawAfterFade draws the rest over it, which is how INTRO's title cards ("Francis INTL. Airport,
@@ -30,6 +31,87 @@ const rgba=(c:readonly number[])=>`rgba(${c[0]},${c[1]},${c[2]},${(c[3]/255).toF
  * stuck in the fallback. Checked with Persian text so the Arabic subset —
  * not just the Latin one — is what counts. */
 const vazirmatnReady=()=>{try{return document.fonts?.check('700 20px Vazirmatn','چطوری')?1:0;}catch{return 0;}};
+/* GTAIR v2.7 — Persian script-text renderer, ported from web-gta-persian's
+ * drawPersianScriptText (src/i18n/persian.ts). It preserves cursive Persian
+ * shaping, the GTA HUD colour tags (~b~ ~y~ ~r~ ~g~ ~s~), and the game's own
+ * textEdge/dropShadow, with crisp Vazirmatn sizing that matches the vertical
+ * cell instead of squishing the glyphs horizontally. The old renderer only
+ * honoured the first colour token, always centred, and used a fixed thin
+ * edge; this one lays multi-colour runs out right-to-left so every Persian
+ * word stays joined, and respects the line's own alignment and edge. */
+const TOKEN_COLOURS:Readonly<Record<string,number>>={r:HUD_COLOUR_RED,g:HUD_COLOUR_GREEN,b:HUD_COLOUR_DARK_BLUE,p:HUD_COLOUR_PURPLE,s:HUD_COLOUR_LIGHT_GRAY,w:HUD_COLOUR_LIGHT_GRAY,y:HUD_COLOUR_CREAM,l:HUD_COLOUR_BLACK};
+interface TextRun{text:string;colour:readonly number[];}
+function parsePersianParagraphs(raw:string,initialColour:readonly number[]):TextRun[][]{
+ const clean=raw.split('\0',1)[0];
+ const paragraphs:TextRun[][]=[[]];
+ let colour=initialColour,buffer='';
+ const flush=()=>{if(buffer){paragraphs[paragraphs.length-1].push({text:buffer,colour});buffer='';}};
+ for(let at=0;at<clean.length;){
+  if(clean[at]==='~'){
+   const end=clean.indexOf('~',at+1);
+   if(end<0)break;
+   const token=clean[at+1],key=token?.toLowerCase(),id=token==='L'?undefined:TOKEN_COLOURS[key];
+   if(id!==undefined){flush();colour=[...HUD_COLOURS[id],colour[3]];}
+   else if(key==='h'){flush();colour=[...colour.slice(0,3).map(c=>Math.min(255,Math.trunc(c*1.5))),colour[3]];}
+   else if(key==='n'){flush();paragraphs.push([]);}
+   at=end+1;continue;
+  }
+  if(clean[at]==='\n'){flush();paragraphs.push([]);at++;continue;}
+  buffer+=clean[at];at++;
+ }
+ flush();
+ return paragraphs;
+}
+function wrapRuns(ctx:CanvasRenderingContext2D,runs:readonly TextRun[],maxWidthPx:number):TextRun[][]{
+ if(!runs.length)return [[]];
+ if(!(maxWidthPx>40))return [[...runs]];
+ const words:{word:string;spaceAfter:string;colour:readonly number[]}[]=[];
+ for(const run of runs){
+  const parts=run.text.match(/\S+\s*|\s+/g)??[];
+  for(const part of parts){
+   const trimmed=part.trimEnd(),space=part.slice(trimmed.length);
+   if(!trimmed&&words.length)words[words.length-1].spaceAfter+=space;
+   else words.push({word:trimmed,spaceAfter:space,colour:run.colour});
+  }
+ }
+ if(!words.length)return [[]];
+ const rows:TextRun[][]=[];
+ let current:typeof words=[];
+ const mergeWords=(list:typeof words):TextRun[]=>{
+  const merged:TextRun[]=[];
+  for(let i=0;i<list.length;i++){
+   const piece=list[i].word+(i<list.length-1?list[i].spaceAfter||' ':'');
+   const last=merged[merged.length-1];
+   if(last&&last.colour.every((v,idx)=>v===list[i].colour[idx]))last.text+=piece;
+   else merged.push({text:piece,colour:list[i].colour});
+  }
+  return merged;
+ };
+ for(const item of words){
+  const candidate=[...current,item];
+  const candidateText=candidate.map((w,i)=>w.word+(i<candidate.length-1?w.spaceAfter||' ':'')).join('');
+  if(current.length>0&&ctx.measureText(candidateText).width>maxWidthPx){rows.push(mergeWords(current));current=[item];}
+  else current=candidate;
+ }
+ if(current.length)rows.push(mergeWords(current));
+ return rows;
+}
+function drawStyledRun(context:CanvasRenderingContext2D,str:string,x:number,y:number,colour:readonly number[],line:ScmIntroTextLine,sx:number,sy:number){
+ // The game's own edge OR its drop shadow — never both (v2.6's lesson: the
+ // double halo swallowed the letterforms). The edge width comes from the
+ // line's textEdge, not a fixed fraction of the cell.
+ if(line.textEdge>0){
+  context.lineJoin='round';context.miterLimit=2;
+  context.lineWidth=Math.max(2.2,line.textEdge*1.9*Math.min(sx,sy));
+  context.strokeStyle=rgba(line.dropShadowColour);
+  context.strokeText(str,x,y);
+ }else if(line.dropShadow>0){
+  context.fillStyle=rgba(line.dropShadowColour);
+  context.fillText(str,x+line.dropShadow*sx,y+line.dropShadow*sy);
+ }
+ context.fillStyle=rgba(colour);
+ context.fillText(str,x,y);
+}
 class Pass{
  readonly canvas=document.createElement('canvas');
  private readonly context=this.canvas.getContext('2d');
@@ -77,33 +159,63 @@ class Pass{
     context.restore();
    });
  }
- /** GTAIR: the native bitmap font has no Persian glyphs, so Persian lines are drawn with the browser canvas +
-  * Vazirmatn, which shapes Arabic script and lays it out right-to-left. `~r~`/`~y~`/`~b~`/`~g~` colour tokens
-  * are honoured for the first token in the line; the rest are stripped. Centred on the line's design-space
-  * position, with the same scale as the native line. */
+ /** GTAIR v2.7: the native bitmap font has no Persian glyphs, so Persian lines are drawn with the browser canvas +
+  * Vazirmatn, which shapes Arabic script and lays it out right-to-left. Ported from web-gta-persian's
+  * drawPersianScriptText: crisp Vazirmatn sizing matching the vertical cell (baseHeight*0.86, clamped 12-46),
+  * weight 800 for the gothic/subtitle styles, the game's own textEdge for the outline, full HUD colour-token
+  * support with multi-colour RTL runs, and word wrapping that keeps Persian words joined. */
  private drawPersianText(context:CanvasRenderingContext2D,line:ScmIntroTextLine,text:string,sx:number,sy:number){
-  const clean=text.replace(/~[a-zA-Z0-9]~|~k~~[A-Z0-9_]+~/g,' ').replace(/~n~/gi,' ').replace(/\s+/g,' ').trim();
-  if(!clean)return;
-  const colour=(({r:'#ff5b5b',y:'#ffe84d',b:'#5ba8ff',g:'#7de87d'} as Record<string,string>)[(text.match(/~([rybg])~/i)?.[1]??'').toLowerCase()]??'#ffffff');
-  const cell=10*line.scale.y*sy;
+  if(scriptTextSuppressed(text))return;
+  const baseHeight=scriptFontLineHeight(line.scale.y,sy);
+  if(!(baseHeight>0))return;
+  // Crisp Vazirmatn sizing matching GTA SA's vertical cell without horizontal squishing.
+  const fontPx=Math.max(12,Math.min(46,baseHeight*0.86));
+  const weight=line.fontStyle===0||line.fontStyle===2?800:700;
   context.save();
-  context.font=`700 ${cell.toFixed(2)}px Vazirmatn, Tahoma, sans-serif`;
-  context.textBaseline='top';context.direction='rtl';context.textAlign='center';
-  // GTAIR v2.6: the old thick black edge (0.14*cell) PLUS a drop shadow made
-  // Persian unreadable — the halo swallowed the letterforms, so "سویت" read
-  // as "اسموک". A thin clean edge only, no shadow: Vazirmatn is legible on
-  // its own, and the native subtitles have a thin edge, not a thick halo.
-  context.lineJoin='round';context.lineWidth=Math.max(1,cell*0.05);context.strokeStyle='rgba(0,0,0,0.8)';
-  context.fillStyle=colour;
-  const x=line.position.x*sx,y=line.position.y*sy,maxWidth=620*sx;
-  const drawRow=(row:string,top:number)=>{context.strokeText(row,x,top);context.fillText(row,x,top);};
-  if(context.measureText(clean).width>maxWidth){
-   const words=clean.split(' ');let row='';
-   const rows:string[]=[];for(const word of words){const next=row?`${row} ${word}`:word;
-    if(context.measureText(next).width>maxWidth&&row){rows.push(row);row=word;}else row=next;}
-   if(row)rows.push(row);
-   rows.forEach((r,i)=>drawRow(r,y+i*cell*1.25));
-  }else drawRow(clean,y);
+  context.font=`${weight} ${fontPx.toFixed(2)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+  context.textBaseline='top';
+  if('direction' in context)context.direction='rtl';
+  const maxDesignWidth=line.centred?(line.centreSize>0?line.centreSize:560):line.rightJustify?Math.max(160,line.position.x-24):Math.max(160,(line.wrapX>line.position.x?line.wrapX:608)-line.position.x);
+  const maxWidthPx=Math.max(120,maxDesignWidth*sx);
+  const paragraphs=parsePersianParagraphs(text,line.colour);
+  const wrappedRows:TextRun[][]=[];
+  for(const p of paragraphs)for(const r of wrapRuns(context,p,maxWidthPx))wrappedRows.push(r);
+  const lineAdvance=Math.max(baseHeight*1.12,fontPx*1.38);
+  const y=line.position.y*sy;
+  if(line.background){
+   const b=scriptFontBackgroundBounds(line,wrappedRows.length,sx,sy);
+   const bottom=Math.max(b.bottom,y+wrappedRows.length*lineAdvance+6*sy);
+   context.fillStyle=rgba(line.backgroundColour);
+   context.fillRect(b.left,b.top,b.right-b.left,bottom-b.top);
+  }
+  for(let i=0;i<wrappedRows.length;i++){
+   const runs=wrappedRows[i];
+   if(!runs.length)continue;
+   const top=y+i*lineAdvance;
+   if(runs.length===1){
+    const only=runs[0];
+    let anchorX=line.position.x*sx;
+    if(line.centred)context.textAlign='center';
+    else if(line.rightJustify)context.textAlign='right';
+    else{
+     // Left-aligned GTA script boxes (like top-left help / window text): align right edge inside box for RTL.
+     const boxRight=(line.wrapX>line.position.x&&line.wrapX<=640?line.wrapX:Math.min(616,line.position.x+maxDesignWidth))*sx;
+     context.textAlign='right';anchorX=boxRight;
+    }
+    drawStyledRun(context,only.text,anchorX,top,only.colour,line,sx,sy);
+   }else{
+    // Multi-colour RTL runs: measure each connected run and lay out from right to left so every Persian word stays joined.
+    context.textAlign='right';
+    const widths=runs.map(r=>context.measureText(r.text).width);
+    const totalWidth=widths.reduce((a,b)=>a+b,0);
+    let rightEdge:number;
+    if(line.centred)rightEdge=line.position.x*sx+totalWidth/2;
+    else if(line.rightJustify)rightEdge=line.position.x*sx;
+    else rightEdge=(line.wrapX>line.position.x&&line.wrapX<=640?line.wrapX:Math.min(616,line.position.x+maxDesignWidth))*sx;
+    let cursorRight=rightEdge;
+    for(let rIdx=0;rIdx<runs.length;rIdx++){drawStyledRun(context,runs[rIdx].text,cursorRight,top,runs[rIdx].colour,line,sx,sy);cursorRight-=widths[rIdx];}
+   }
+  }
   context.restore();
  }
 }

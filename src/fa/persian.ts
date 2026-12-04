@@ -28,6 +28,7 @@
  *   on the network at the moment it should speak — on a slow connection
  *   that wait was seconds per line and the whole cutscene drifted late.
  */
+import {gxtKeyHash} from '../assets/gxtKeyHash';
 export const PERSIAN_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-ﻼ]/;
 /** A GXT colour/position token (~z~, ~n~, ~k~~ACTION~) and friends.
  * The ~k~ form must come first: it contains a single-char token as a prefix. */
@@ -55,6 +56,12 @@ export interface FaDictionary {
   controlsParagraphs: Record<string, string>;
   onboardingHtml: string;
   dub: FaDubEntry[];
+  /** GTAIR v2.7: web-gta-persian's full GXT dictionary, flattened to hash -> Persian
+   * (its tables never disagree on a hash, so no information is lost by flattening).
+   * Keyed by the GXT key hash as a decimal string. */
+  gxtFa?: Record<string, string>;
+  /** GTAIR v2.7: zone info-label -> Persian name (e.g. SAN_AND -> سن آندریاس). */
+  zones?: Record<string, string>;
 }
 interface DubManifest {
   entries: Record<string, { sample: number; file: string; durationMs: number; bytes: number; base64: string }>;
@@ -84,14 +91,26 @@ export function setPersianEnabled(on: boolean): void {
   }
   location.reload();
 }
-/** Persian for a GXT key (or, failing that, for its resolved English text). */
+/** Persian for a GXT key (or, failing that, for its resolved English text).
+ * Precedence is deliberate (GTAIR v2.7): the by-key `subtitles` entry wins, because
+ * the intro lines there are translated to match the real Persian dub audio, while
+ * the merged web-gta-persian dictionary (gxtFa, keyed by GXT hash) translates the
+ * same keys differently from the English. Only keys with no by-key entry fall
+ * through to the hash dictionary, then to the by-English-text lookup. */
 export function persianTextFor(key: string, english: string): string | undefined {
   if (!isPersianEnabled() || !dictionary) return undefined;
   const byKey = dictionary.subtitles[key] ?? dictionary.ui[key];
   if (byKey) return byKey;
+  const byHash = dictionary.gxtFa?.[String(gxtKeyHash(key))];
+  if (byHash) return byHash;
   const stripped = stripGxtTags(english);
   if (!stripped) return undefined;
   return dictionary.subtitlesByText[stripped] ?? dictionary.uiByText[stripped];
+}
+/** Persian name for a zone info-label (e.g. SAN_AND), or undefined. */
+export function persianZoneText(label: string): string | undefined {
+  if (!isPersianEnabled() || !dictionary) return undefined;
+  return dictionary.zones?.[label.toUpperCase()];
 }
 export function dubEntryForSample(sample: number): FaDubEntry | undefined {
   return dictionary?.dub.find((d) => d.sample === sample);
