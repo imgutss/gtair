@@ -457,9 +457,14 @@ let cleanup = () => {};
 /** vehicles.ide's bmx class: the BMX, Chopper and Mountain Bike, every CBmx. */
 const BMX_MODELS:ReadonlySet<number>=new Set([481,509,510]);
 async function boot() {
-  // GTAIR: Persian subtitles/dub + menus; dictionary loads async and the
-  // gxtText hook falls back to English until it arrives.
-  void initPersian();
+  // GTAIR: Persian subtitles/dub + menus; the game waits for the dictionary
+  // and the dub manifest (at most ~15 s) before starting, so the first
+  // mission line is Persian from the very start; a stalled download never
+  // blocks boot, and the text hook falls back to English until they arrive.
+  await Promise.race([
+    initPersian(),
+    new Promise((resolve) => setTimeout(resolve, 15000)),
+  ]);
   const parameters = new URLSearchParams(location.search);
   const sceneToken = parameters.get('sceneTest');
   // The included static world is playable without selecting local files.

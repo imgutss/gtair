@@ -301,22 +301,23 @@ function addLanguageToggle(): void {
 }
 /** Start the Persian layer: dictionary + dub manifest, static labels, toggle. */
 export async function initPersian(): Promise<void> {
-  // Each file lands the moment it arrives: on a slow connection the
-  // dictionary (and with it the dub) must not wait for the ped-voice
-  // manifest, or the first mission lines play English before Persian
-  // is ready at all.
+  // The ped-voice manifest loads in the background and never holds up the
+  // dictionary: ped lines appear when it lands, minutes into free roam.
+  void loadJson<SpcManifest>(`${base()}fa/spc.json`).then((spc) => {
+    if (spc?.lines) {
+      spcLines = spc.lines;
+      spcByKey = undefined;
+    }
+  });
+  // The dictionary and the dub manifest land the moment each arrives: on a
+  // slow connection neither waits for the other, or the first mission lines
+  // play English before Persian is ready at all.
   await Promise.all([
     loadJson<FaDictionary>(`${base()}fa/fa.json`).then((dict) => {
       if (dict) dictionary = dict;
     }),
     loadJson<DubManifest>(`${base()}fa/dub.json`).then((manifest) => {
       if (manifest) dubManifest = manifest;
-    }),
-    loadJson<SpcManifest>(`${base()}fa/spc.json`).then((spc) => {
-      if (spc?.lines) {
-        spcLines = spc.lines;
-        spcByKey = undefined;
-      }
     }),
   ]);
   if (!isPersianEnabled()) {
