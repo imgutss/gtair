@@ -154,8 +154,12 @@ export function prefetchPersianDubForSample(sample: number): void {
     // same way it always did.
   }
 }
-/** Play the Persian dub for a mission-audio sample. True when a dub was started. */
-export function playPersianDubForSample(sample: number): boolean {
+/** Play the Persian dub for a mission-audio sample. True when a dub was started.
+ * If the player cannot start at all (autoplay block, or the MP3 never
+ * arrived), onError runs so the caller can fall back to the English line
+ * instead of leaving the line silent; an AbortError means the line was
+ * interrupted by the next one, which is normal and never falls back. */
+export function playPersianDubForSample(sample: number, onError?: () => void): boolean {
   if (!isPersianEnabled()) return false;
   const entry = dubEntryForSample(sample);
   if (!entry) return false;
@@ -169,7 +173,9 @@ export function playPersianDubForSample(sample: number): boolean {
     }
     stopPersianDub();
     audio.currentTime = 0;
-    audio.play().catch(() => undefined);
+    audio.play().catch((error: unknown) => {
+      if ((error as { name?: string } | undefined)?.name !== 'AbortError') onError?.();
+    });
     dubAudio = audio;
     // While this line speaks (1-4 s), fetch the lines after it: mission
     // dialogue usually runs sample by sample, so even on a slow connection
@@ -295,17 +301,24 @@ function addLanguageToggle(): void {
 }
 /** Start the Persian layer: dictionary + dub manifest, static labels, toggle. */
 export async function initPersian(): Promise<void> {
-  const [dict, manifest, spc] = await Promise.all([
-    loadJson<FaDictionary>(`${base()}fa/fa.json`),
-    loadJson<DubManifest>(`${base()}fa/dub.json`),
-    loadJson<SpcManifest>(`${base()}fa/spc.json`),
+  // Each file lands the moment it arrives: on a slow connection the
+  // dictionary (and with it the dub) must not wait for the ped-voice
+  // manifest, or the first mission lines play English before Persian
+  // is ready at all.
+  await Promise.all([
+    loadJson<FaDictionary>(`${base()}fa/fa.json`).then((dict) => {
+      if (dict) dictionary = dict;
+    }),
+    loadJson<DubManifest>(`${base()}fa/dub.json`).then((manifest) => {
+      if (manifest) dubManifest = manifest;
+    }),
+    loadJson<SpcManifest>(`${base()}fa/spc.json`).then((spc) => {
+      if (spc?.lines) {
+        spcLines = spc.lines;
+        spcByKey = undefined;
+      }
+    }),
   ]);
-  if (dict) dictionary = dict;
-  if (manifest) dubManifest = manifest;
-  if (spc?.lines) {
-    spcLines = spc.lines;
-    spcByKey = undefined;
-  }
   if (!isPersianEnabled()) {
     addLanguageToggle();
     return;
