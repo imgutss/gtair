@@ -72,10 +72,13 @@ describe('GTAIR Persian layer', () => {
       expect(hasPersian(text), key).toBe(true);
     }
   });
-  test('v2.7: the merged GXT dictionary covers far beyond the intro', () => {
-    // gxtFa is the full merged GXT dictionary (MAIN + mission tables),
-    // flattened to hash -> Persian; zones are its zone-name table.
-    expect(Object.keys(fa.gxtFa ?? {}).length).toBeGreaterThanOrEqual(800);
+  test('v3: the merged GXT dictionary is the whole game text', () => {
+    // gxtFa is the full merged GXT dictionary (MAIN + all 124 mission tables),
+    // flattened to hash -> Persian: 15,583 entries of the game's 16,588 strings
+    // (94.6%). Latin-only entries (model names such as FCR-900, key labels such
+    // as PGUP, bare ~1~ placeholders) are left out on purpose, as are the arcade
+    // glyph tables DUAL/GRAV/SHTR, which no code path reads.
+    expect(Object.keys(fa.gxtFa ?? {}).length).toBeGreaterThanOrEqual(15000);
     expect(Object.keys(fa.zones ?? {}).length).toBeGreaterThanOrEqual(150);
     // subtitlesByText gained the merged dictionary's by-English entries (was 92).
     expect(Object.keys(fa.subtitlesByText).length).toBeGreaterThanOrEqual(120);
@@ -86,8 +89,11 @@ describe('GTAIR Persian layer', () => {
   });
   test('v2.7: a key with no by-key entry resolves through the gxtFa hash dictionary', () => {
     // SAVE is a MAIN key with no fa.json subtitles/ui entry; its hash is in gxtFa.
-    expect(persianTextFor('SAVE', 'anything')).toContain('ذخیره بازی');
-    expect(persianTextFor('SAVE', 'anything')).toContain('۶ ساعت');
+    // The wording uses the hamze form «ذخیرهٔ بازی», so fold the hamze and the ZWNJ
+    // away before comparing.
+    const save = persianTextFor('SAVE', 'anything')?.replace(/[\u0654\u200c]/g, '') ?? '';
+    expect(save).toContain('ذخیره بازی');
+    expect(save).toContain('۶ ساعت');
   });
   test('v2.7: the by-key intro translation wins over the gxtFa hash entry (dub match)', () => {
     // INT1_AA exists in BOTH: fa.json's version is translated to match the real
@@ -97,6 +103,13 @@ describe('GTAIR Persian layer', () => {
     const text = persianTextFor('INT1_AA', "You know me. It's not cut. Keep the value in it. Keep it real.");
     expect(text).toContain('جنس خالصه');
     expect(text).not.toContain('اصه');
+  });
+  test('v3: lookups stay safe outside the dictionary', () => {
+    // A key no GXT table has resolves to nothing, so the caller keeps its English.
+    expect(persianTextFor('ZZZ_NO_SUCH_KEY_9', 'Some untranslated line')).toBeUndefined();
+    // A key that does exist still resolves even when the English passed in is not
+    // the one the dictionary was built from (the by-key entry wins).
+    expect(persianTextFor('INT1_AA', 'A line nobody translated')).toBeDefined();
   });
   test('v2.7: zone labels resolve to Persian names', () => {
     expect(persianZoneText('SAN_AND')).toBe('سن آندریاس');
